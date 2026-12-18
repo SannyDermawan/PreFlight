@@ -1,4 +1,5 @@
 "use client";
+import type { CheckResult } from "@/lib/checks";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { findItem, percentile, recorded } from "@/lib/catalog";
@@ -69,7 +70,8 @@ export function ProofSection() {
               {!pair && !single && entry?.result && <>
                 <dt>Before</dt><dd><Chip verdict={entry.result.report.verdict} /> {entry.result.report.score}/100</dd>
                 <dt>After auto-fix</dt><dd>{fix?.after ? <><Chip verdict={fix.after.report.verdict} /> {fix.after.report.score}/100</> : "…"}</dd>
-                <dt>What changed</dt><dd>{fix?.fix ? fix.fix.applied.join("; ") : "…"}</dd>
+                <dt>What auto-fix did</dt><dd>{fix?.fix ? fix.fix.applied.join("; ") : "…"}</dd>
+                {fix?.after && <><dt>Checks that changed</dt><dd>{changedChecks(entry.result.report.checks, fix.after.report.checks)}</dd></>}
               </>}
               <dt>Try-on latency p50</dt><dd>{fmtMs(percentile(lat, 50))}</dd>
               <dt>Try-on latency p90</dt><dd>{fmtMs(percentile(lat, 90))}</dd>
@@ -82,4 +84,13 @@ export function ProofSection() {
       </div>
     </section>
   );
+}
+
+/** "Exposure fail → pass; Background pass → fail": what re-checking the fixed photo found, good or bad. */
+function changedChecks(before: CheckResult[], after: CheckResult[]): string {
+  const out = after.flatMap((a) => {
+    const b = before.find((c) => c.id === a.id);
+    return b && b.status !== a.status ? [`${a.label} ${b.status} → ${a.status}`] : [];
+  });
+  return out.length ? out.join("; ") : "None";
 }

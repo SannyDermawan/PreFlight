@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { percentile, recorded } from "@/lib/catalog";
+import { catalog, percentile, recorded } from "@/lib/catalog";
 import { runDemo, useEntries } from "@/lib/client/results";
 
 /** Numbers computed from the demo catalog in this browser, never typed in by hand. */
@@ -17,7 +17,8 @@ export function Stats() {
   const checksPer = done[0]?.result?.report.checks.length ?? null;
   const medMs = percentile(done.map((e) => e.result!.ms), 50);
   const lat = percentile(recorded.filter((r) => r.status === "success").map((r) => r.latencyMs), 50);
-  const ready = done.length === demo.length && demo.length > 0;
+  // Other sections check single items first, so wait until every catalog item has a result.
+  const ready = done.length === catalog.items.length;
   const n = (v: number | null) => (ready && v !== null ? String(v) : "—");
 
   return (
@@ -27,7 +28,7 @@ export function Stats() {
           <span className="label">(05) The demo catalog, measured</span>
           <div>
             <h2 id="stats-title" className="h2">{ready ? `${count("READY")} of ${done.length} would go straight through.` : "Measuring the demo catalog…"}</h2>
-            <p className="muted">Computed just now in your browser from the 16 AI-generated demo photos. Nine were made to carry one problem each, so this is a demo, not a benchmark.</p>
+            <p className="muted">Computed just now in your browser from the {catalog.items.length} AI-generated demo photos. Nine were made to carry one problem each, so this is a demo, not a benchmark.</p>
           </div>
         </div>
         <div className="stats">

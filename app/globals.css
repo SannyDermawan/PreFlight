@@ -209,7 +209,7 @@ button.card { cursor: pointer; }
 
 /* Proof slider */
 .proof { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; align-items: start; }
-.slider { position: relative; aspect-ratio: 3 / 4; max-height: 80vh; margin: 0 auto; width: 100%; background: var(--panel); overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.slider { position: relative; aspect-ratio: 3 / 4; margin: 0 auto; width: min(100%, calc(78vh * 3 / 4)); background: var(--panel); overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
 .slider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .slider .after { clip-path: inset(0 0 0 var(--pos, 50%)); }
 .slider .divider { position: absolute; top: 0; bottom: 0; width: 1px; background: #fff; left: var(--pos, 50%); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.3); }
