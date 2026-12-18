@@ -74,7 +74,7 @@ export function Hero() {
               <Hud k="Framing" v={frame ? frame.value : pending} delay={480} />
             </div>
             <div className="hud b" aria-hidden>
-              <Hud k="Title" v={title ? title.status.toUpperCase() : pending} delay={540} />{"  "}
+              <Hud k="Title" v={title ? title.status.toUpperCase() : pending} delay={540} />
               <Hud k="Verdict" v={r ? `${r.report.verdict} · ${r.report.score}/100` : pending} delay={600} />
             </div>
           </figure>

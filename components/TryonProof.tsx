@@ -93,8 +93,10 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
       ) : (
         <>
           <span className="mode live label">Live: uses Clothsy credits</span>
-          {configured === false ? (
-            <p className="notice">Live try-on isn’t set up on this deployment. Replay works without it.</p>
+          {configured === null ? (
+            <p className="label">Checking whether Live is set up…</p>
+          ) : configured === false ? (
+            <p className="notice">Live try-on isn’t set up on this deployment.{replays.length ? " Replay works without it." : ""}</p>
           ) : !garment ? (
             <p className="notice">This photo can’t be sent as it is. Run Auto-fix first.</p>
           ) : (

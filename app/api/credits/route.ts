@@ -1,8 +1,11 @@
 import { account, errorJson, liveConfig, liveStarts, passcodeOk } from "@/lib/server/live";
 import { allow, clientIp } from "@/lib/server/rate-limit";
+import { connection } from "next/server";
 
 /** Remaining Clothsy credits and Live headroom. Needs the demo passcode. */
 export async function GET(req: Request) {
+  // Read the env at request time, never at build time, so turning Live on only needs a redeploy.
+  await connection();
   const cfg = liveConfig();
   if (!cfg.configured) return Response.json({ configured: false }, { status: 200 });
   if (!allow(`credits:${clientIp(req)}`, 20, 60_000)) return Response.json({ error: "Too many requests" }, { status: 429 });

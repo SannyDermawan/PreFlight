@@ -132,7 +132,7 @@ p { margin: 0; }
 .hud b { font-weight: 400; color: var(--ink-2); margin-right: 6px; }
 .hud.t { bottom: calc(100% + 18px); left: 0; }
 .hud.r { left: calc(100% + 22px); top: 16%; display: grid; gap: 6px; }
-.hud.b { top: calc(100% + 18px); right: 0; }
+.hud.b { top: calc(100% + 18px); right: 0; display: flex; gap: 18px; }
 .hud.l { right: calc(100% + 22px); bottom: 16%; display: grid; gap: 6px; text-align: right; }
 .scanline { position: absolute; left: 0; right: 0; height: 1px; background: var(--accent); top: 0; opacity: 0; pointer-events: none; }
 .scan .scanline { animation: sweep 1400ms var(--ease) 1; }
@@ -144,7 +144,9 @@ p { margin: 0; }
 @media (max-width: 900px) {
   .hero-stage { grid-template-columns: 1fr; justify-items: center; gap: 0; margin: 20px 0 28px; }
   .hero-word.left, .hero-word.right { text-align: center; }
-  .hero-frame { width: min(62vw, 300px); margin: 44px 0; }
+  .hero-frame { width: min(62vw, 300px); margin: 58px 0; }
+  .hero-word { font-size: clamp(56px, 15vw, 96px); }
+  .hud.t, .hud.b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .hero-sub { grid-template-columns: 1fr; }
   .hero-sub h1 { font-size: 18px; line-height: 26px; }
 }

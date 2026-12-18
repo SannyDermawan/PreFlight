@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { percentile, recorded } from "@/lib/catalog";
-import { runDemo, storedSummaries, summarize, useEntries, type Summary } from "@/lib/client/results";
+import { catalog, percentile, recorded } from "@/lib/catalog";
+import { runItems, storedSummaries, summarize, useEntries, type Summary } from "@/lib/client/results";
 import { Chip } from "./Chip";
 
 const csvCell = (v: unknown) => {
@@ -29,8 +29,10 @@ export function ReportApp() {
   const entries = useEntries();
   const stored = useSyncExternalStore(noop, storedOnce, serverEmpty);
   useEffect(() => {
-    // Nothing checked yet in this tab: check the demo catalog so the report is never empty.
-    if (!storedOnce().length) runDemo();
+    // Check any demo photos this tab hasn't checked yet, so the report always covers the whole catalog.
+    const have = new Set(storedOnce().map((s) => s.key));
+    const missing = catalog.items.filter((i) => !have.has(`demo-${i.id}`)).map((i) => i.id);
+    if (missing.length) runItems(missing);
   }, []);
 
   const rows: Summary[] = useMemo(() => {
@@ -70,7 +72,7 @@ export function ReportApp() {
       <div className="section-head" style={{ marginBottom: 28 }}>
         <span className="label">Report · this session</span>
         <div>
-          <h1 className="h2">{rows.length ? `${n("READY")} of ${rows.length} photos are ready for try-on.` : pending ? "Checking the demo catalog…" : "Nothing checked yet."}</h1>
+          <h1 className="h2">{pending ? "Checking the demo catalog…" : rows.length ? `${n("READY")} of ${rows.length} photos are ready for try-on.` : "Nothing checked yet."}</h1>
           <p>Everything checked in this browser tab: the demo catalog and any photos you added. {rows.some((r) => r.aiGenerated) && "Demo photos are AI-generated."}</p>
         </div>
       </div>
