@@ -10,7 +10,8 @@
     "test": "vitest run",
     "fixtures": "node scripts/make-fixtures.mjs",
     "thumbs": "node scripts/make-thumbs.mjs",
-    "catalog": "node scripts/make-demo-catalog.mjs && node scripts/make-thumbs.mjs"
+    "catalog": "node scripts/build-demo-catalog.mjs",
+    "capture": "node --env-file-if-exists=.env.local --import tsx scripts/capture-demo.ts"
   },
   "dependencies": {
     "clothsy-ai": "^0.1.1",
@@ -26,6 +27,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

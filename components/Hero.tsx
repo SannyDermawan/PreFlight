@@ -53,7 +53,7 @@ export function Hero() {
 
         <div className="hero-stage">
           <span className="hero-word left serif" aria-hidden>Photo</span>
-          <figure className={`hero-frame${scan ? " scan" : ""}`} style={{ margin: 0 }}>
+          <figure className={`hero-frame${scan ? " scan" : ""}`}>
             <div className="pic">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.thumb} alt={`${item.title}, an AI-generated demo photo`} width={720} height={960} />

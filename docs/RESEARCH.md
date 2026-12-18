@@ -21,7 +21,7 @@ Order of authority used in this project: hackathon Rules, then official Clothsy 
 | Submission | Repo URL (public with a license, or private and shared), English description with features, track and value, screenshots, public 1–3 min video, testing access, one representative. | MIT, public repo, video under 3 min. |
 | Video | Explain how the Clothsy API was used, show the project running on its device, YouTube or Vimeo, no unlicensed trademarks or copyrighted music. Judges may not watch past 3 minutes. | 2:30 target. |
 | Testing access | Free to use for sponsor and judges until judging ends. Judges may judge from description, images and video alone. | Replay mode needs no key. |
-| People and images | Consent from every person shown, no minors, nothing deceptive, explicit or hateful. | Only the owner's photos. |
+| People and images | Consent from every person shown, no minors, nothing deceptive, explicit or hateful. | Demo photos and the model are AI-generated, labelled as such; no real people. |
 | Tracks | Try-On Commerce, Styling & Wardrobe, Fashion for Everyone. | Try-On Commerce. |
 | API access | 100 try-ons per team. Key by email: Resources says within 24 hours, Overview says within 96 hours. | Budget: dev ~25, demo ~30, live judges 15, reserve 30. |
 | Updates page | No updates posted. | — |

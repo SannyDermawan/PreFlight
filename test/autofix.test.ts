@@ -1,27 +1,9 @@
 import { describe, expect, it } from "vitest";
-import fs from "node:fs";
 import path from "node:path";
-import sharp from "sharp";
-import { checkPhoto } from "@/lib/checks";
-import { correctExposure, planFix } from "@/lib/client/autofix";
-import { loadPhoto } from "./helpers";
+import { correctExposure } from "@/lib/client/autofix";
+import { emulateFix } from "@/lib/node/photo";
 
 const demo = (f: string) => path.join(__dirname, "..", "public", "demo", "catalog", f);
-
-// Emulates applyFix's canvas steps with sharp: exposure LUT, optional padding, resize, JPEG.
-async function emulateFix(file: string, title: string) {
-  const input = await loadPhoto(file, title);
-  const report = checkPhoto(input);
-  const plan = planFix(report, title);
-  const raw = await sharp(fs.readFileSync(file)).resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-    .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const data = new Uint8ClampedArray(raw.data);
-  if (plan.actions.includes("exposure") && report.quality) correctExposure(data, report.quality);
-  const out = await sharp(Buffer.from(data), { raw: { width: raw.info.width, height: raw.info.height, channels: 4 } })
-    .flatten({ background: "#ffffff" }).jpeg({ quality: 90 }).toBuffer();
-  const after = checkPhoto(await loadPhoto(out, plan.title ?? title));
-  return { report, plan, after, out };
-}
 
 describe("auto-fix plan", () => {
   it("never promises to fix what needs a reshoot", async () => {
