@@ -24,7 +24,7 @@ camera viewfinder laid over a fashion catalog: thin lines, numbers in mono, one 
 | `--panel` | `#F5F5F5` | Product tiles, inputs, code cells |
 | `--accent` | `#E5321B` | FIX and BLOCKED, slider handle, crosshair, focus ring. 4.37:1 against white, so it is used for icons, borders, fills and large text, never for small body text |
 | `--dark` | `#111111` | Stats block, detail-panel action button |
-| `--grid-hover` | `#F2F2F2` | Hero grid cell under the pointer (PRD 5E) |
+| Hero cell glow | `rgba(11,11,11,0.07)` | 16 px hero grid cells near the pointer, drawn on a canvas (PRD 5E) |
 
 No cream, beige, off-white or gradients. No purple. Shadows: none, except a 1 px line.
 Radius: 0 everywhere; 2 px only on chips and inputs.
@@ -36,11 +36,12 @@ own origin (no request to Google at runtime).
 
 | Role | Font | Size / line | Weight | Notes |
 |---|---|---|---|---|
-| Hero words ("Photo", "Fit") | Instrument Serif italic | clamp(72px, 13vw, 160px) / 0.9 | 400 | letter-spacing −2% |
+| Hero tagline | IBM Plex Mono | 15 / 22 uppercase (mobile 13 / 20) | 500 | two lines, decoded on load; the real `<h1>` is visually hidden |
+| Display words (section titles) | Instrument Serif italic | clamp(72px, 13vw, 160px) / 0.9 | 400 | letter-spacing −2% |
 | H2 | Inter Tight | 44 / 48 (mobile 32 / 36) | 500 | letter-spacing −1.5% |
 | H3 / card title | Inter Tight | 12 / 16, uppercase | 600 | letter-spacing 0.04em (A.P.C. product label) |
 | Body / UI | Inter Tight | 15 / 22 (14 / 20 small) | 400–500 | |
-| Nav | Inter Tight | 15 / 20, lowercase | 500 | A.P.C. |
+| Nav | IBM Plex Mono | 12 / 16 uppercase (11 px under 560 px) | 400 | letter-spacing 0.06em |
 | HUD, numbers, error codes | IBM Plex Mono | 11 / 14 uppercase; 13 / 18 in tables | 400–500 | tabular numbers |
 
 ## Layout
@@ -48,6 +49,10 @@ own origin (no request to Google at runtime).
 - 12-column grid, 24 px gutters, page padding 24 px (mobile 16 px), max width 1440 px.
 - Header 56 px, static (no sticky blur; A.P.C.).
 - Hairlines (`1px solid var(--line)`) separate everything; no card shadows.
+- Hero: one large garment centred on a fine 16 px grid with no frame around it. Photo facts sit in
+  bracketed mono blocks left and right; the tagline and one black button sit under the garment;
+  two bordered cells in the bottom corners carry the verdict and the "Check your photos" link.
+  Below 1000 px everything stacks: garment, facts in two columns, tagline, button, cells.
 - `/check`: catalog grid 4 columns ≥ 1200 px, 3 at ≥ 900, 2 below; detail panel 420 px on the right
   (Kaleta), a bottom sheet under 900 px.
 
@@ -76,12 +81,13 @@ own origin (no request to Google at runtime).
 |---|---|
 | Entrance | opacity 0→1 and translateY 12 px→0, 500 ms, `cubic-bezier(0.2,0.7,0.2,1)`, 40 ms stagger |
 | HUD decode | characters from `A-Z0-9#%*` settle left to right over 600 ms (Artefakt) |
-| Grid cell under pointer | fill `#F2F2F2` + 1 px ink border, fades out over 400 ms |
+| Hero cell glow | 16 px cells within 4 cells of the mouse fill at 7 % ink and fade over 600 ms, nearer cells last longer; mouse only |
+| Hero garment | floats 14 px up and down over 6 s; `mix-blend-mode: multiply` lets the white photo background disappear into the grid |
 | Card scan | 900 ms sweep line top→bottom, then the crosshair lands on the problem point, chip flips in 200 ms |
 | Loader | viewfinder corners around a small image, counter 0→100 %, then the corners expand to the hero frame (Halden) |
 | Ordinary transitions | ≤ 200 ms for hover, ≤ 750 ms for anything else (A.P.C. upper bound) |
 
-`prefers-reduced-motion: reduce` turns off decode, sweep, loader expansion and entrance offsets;
+`prefers-reduced-motion: reduce` turns off decode, sweep, the hero cell glow and garment float, loader expansion and entrance offsets;
 content appears in its final state.
 
 ## Images
