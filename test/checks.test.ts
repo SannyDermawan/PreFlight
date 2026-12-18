@@ -147,3 +147,19 @@ describe("verdict", () => {
     expect(r.checks[0].id).toBe("b");
   });
 });
+
+describe("exposure edge cases", () => {
+  it("flags a washed-out garment", async () => {
+    const washed = await sharp(fs.readFileSync(fixture("clean.jpg"))).linear(0.12, 228).jpeg().toBuffer();
+    const r = checkPhoto(await loadPhoto(washed));
+    expect(["warn", "fail"]).toContain(statusOf(r, "exposure"));
+  });
+  it("does not flag a pure white studio backdrop", async () => {
+    // The clean shirt pasted on #FFFFFF: the backdrop is bright, the garment is not.
+    const shirt = await sharp(fs.readFileSync(fixture("clean.jpg"))).resize(600, 800).toBuffer();
+    const white = await sharp({ create: { width: 900, height: 1200, channels: 3, background: "#ffffff" } })
+      .composite([{ input: shirt, left: 150, top: 200 }]).jpeg().toBuffer();
+    const r = checkPhoto(await loadPhoto(white));
+    expect(statusOf(r, "exposure")).toBe("pass");
+  });
+});

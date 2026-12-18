@@ -14,11 +14,12 @@ Know which product photos will fail try-on, before your shoppers do.
   would cause, where one exists. Verdict: BLOCKED / FIX / READY with a 0–100 score.
 - **`POST /api/check-url`**: fetches an image URL the way Clothsy does, without following redirects,
   with a 12 s limit and DNS-level protection against private addresses.
-- **Tests**: `npm test` (vitest) runs the engine on our own drawn fixtures and the URL inspector
-  against a local HTTPS server.
+- **Tests**: `npm test` (vitest) runs the engine on code-drawn fixtures and on the 16 AI-generated demo
+  photos, and the URL inspector against a local HTTPS server.
 
-The quality thresholds in `lib/checks/thresholds.ts` are heuristics we picked and tuned on synthetic
-fixtures. They are not a measured accuracy claim.
+The quality thresholds in `lib/checks/thresholds.ts` are heuristics we picked and tuned on those test
+images. They are not a measured accuracy claim. Demo product photos and the try-on model are
+AI-generated: no real products, no real people.
 
 ## Run it
 

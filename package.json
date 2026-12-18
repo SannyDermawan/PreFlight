@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "fixtures": "node scripts/make-fixtures.mjs"
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "thumbs": "node scripts/make-thumbs.mjs",
+    "catalog": "node scripts/make-demo-catalog.mjs && node scripts/make-thumbs.mjs"
   },
   "dependencies": {
     "clothsy-ai": "^0.1.1",
