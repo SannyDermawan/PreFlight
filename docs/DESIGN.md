@@ -59,6 +59,12 @@ own origin (no request to Google at runtime).
   code tags, black Inspect bar on hover; (03) how it works as three tilted layers that pull apart; (04)
   proof slider; (05) Clothsy codes as tiles; (06) FAQ grid beside a garment. Section titles are large mono
   uppercase. The page shares the 16 px grid, fainter below the hero.
+- Interactions: the catalog is one sideways row (swipe on touch, drag or sideways scroll with a mouse,
+  arrow buttons and arrow keys, snap points, progress line) with All / Ready / Fix / Blocked filter chips;
+  cards and code tiles tilt a few degrees toward the mouse with a faint red spot under it; pointing at a
+  check moves the crosshair on its photo and shows the reason; code tiles open to show cause and fix;
+  the layer stack lights up per step; footer wordmark letters lift on hover. Touch and reduced motion
+  keep everything flat and still.
 - Footer: brand line, three link columns, a "check a photo now" URL field that opens /check with it,
   a full-width PREFLIGHT wordmark, then copyright, Clothsy credit, the AI-generated note and back to top.
 - `/check`: catalog grid 4 columns ≥ 1200 px, 3 at ≥ 900, 2 below; detail panel 420 px on the right

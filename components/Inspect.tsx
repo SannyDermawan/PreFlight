@@ -24,6 +24,9 @@ export function Inspect() {
   const r = useEntries().find((e) => e.key === `demo-${ID}`)?.result;
   const checks = r ? ORDER.map((id) => r.report.checks.find((c) => c.id === id)).filter((c) => c !== undefined) : [];
   const top = r ? topReason(r.report) : undefined;
+  const [hover, setHover] = useState<string | null>(null);
+  const focus = hover ? checks.find((c) => c.id === hover) : undefined;
+  const mark = focus ? (focus.point ? { point: focus.point, text: focus.label } : null) : top ? { point: top.point, text: top.label } : null;
 
   return (
     <section ref={ref} className="section ins" aria-labelledby="ins-title">
@@ -31,11 +34,12 @@ export function Inspect() {
         <div className="ins-left">
           <span className="label">(01) One photo, every check</span>
           <h2 id="ins-title" className="h2 display">Ten checks.<br />One photo.</h2>
-          <p className="look-sub">Item {item.id}, a {item.title.toLowerCase()}, checked in your browser just now. The red cross marks the problem.</p>
-          <figure className={`ins-pic${seen ? " in" : ""}`}>
+          <p className="look-sub">Item {item.id}, a {item.title.toLowerCase()}, checked in your browser just now. Point at a check to see where it looked.</p>
+          <figure className={`ins-pic${seen ? " in" : ""}`} data-tilt>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.src} alt={`${item.title}, an AI-generated demo photo with a busy background`} width={1086} height={1448} loading="lazy" />
-            <Crosshair point={top?.point} text={top?.label} on={Boolean(r)} />
+            <Crosshair point={mark?.point} text={mark?.text} on={Boolean(r)} />
+            {focus && <span className={`ins-readout label${focus.status !== "pass" ? " bad" : ""}`}>{focus.label}: {focus.value}</span>}
             <span className="look-ai label">AI-generated</span>
           </figure>
           <div className="ins-foot">
@@ -47,12 +51,14 @@ export function Inspect() {
           {ORDER.map((id, i) => {
             const c = checks.find((x) => x.id === id);
             return (
-              <li key={id} className={`ins-row${c && (c.status === "fail" || c.status === "warn") ? " bad" : ""}`} style={{ transitionDelay: `${i * 50}ms` }}>
+              <li key={id} className={`ins-row${c && (c.status === "fail" || c.status === "warn") ? " bad" : ""}${hover === id ? " on" : ""}`} style={{ transitionDelay: `${i * 50}ms` }}
+                tabIndex={c ? 0 : -1} onMouseEnter={() => setHover(id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(id)} onBlur={() => setHover(null)}>
                 <span className="ins-n label">{String(i + 1).padStart(2, "0")}</span>
                 <span className="ins-ic" aria-hidden>{GLYPH[id]}</span>
                 <span className="ins-body">
                   <span className="ins-name">{c?.label ?? id}</span>
                   <span className="ins-val">{c ? `${c.value} · rule ${c.threshold}` : "Waiting for the check…"}</span>
+                  {c && <span className="ins-why">{c.reason}</span>}
                 </span>
                 <span className="ins-st">{c ? <StatusMark status={c.status} /> : null}</span>
               </li>

@@ -1,4 +1,7 @@
-const CODES: { code: string; http: number; cause: string; how: string; kind: "prevent" | "risk" }[] = [
+"use client";
+import { useState } from "react";
+type Code = { code: string; http: number; cause: string; how: string; kind: "prevent" | "risk" };
+const CODES: Code[] = [
   { code: "UNSUPPORTED_IMAGE", http: 400, cause: "WebP, HEIC, AVIF or a renamed file", how: "Reads the file’s first bytes, not its name. Auto-fix converts to JPEG.", kind: "prevent" },
   { code: "IMAGE_TOO_LARGE", http: 413, cause: "Over 4 MB", how: "Exact byte count. Auto-fix resizes to 1600 px and compresses.", kind: "prevent" },
   { code: "INVALID_IMAGE_URL", http: 400, cause: "Not HTTPS, odd port, private address", how: "URL mode checks the address the way Clothsy will.", kind: "prevent" },
@@ -20,12 +23,7 @@ export function ProblemStrip() {
           <h2 id="codes-title" className="h2 display">Nine ways a try-on fails before it starts.</h2>
         </div>
         <ul className="code-tiles">
-          {CODES.map((c) => (
-            <li key={c.code} className={c.kind === "risk" ? "risk" : ""}>
-              <span className="code-name">{c.code}</span>
-              <span className="label">{c.http} · {c.kind === "prevent" ? "Prevented" : "Risk lowered"}</span>
-            </li>
-          ))}
+          {CODES.map((c) => <CodeTile key={c.code} c={c} />)}
         </ul>
         <details className="codes-more">
           <summary>How Preflight handles each one<span className="pm" aria-hidden /></summary>
@@ -48,5 +46,22 @@ export function ProblemStrip() {
         </details>
       </div>
     </section>
+  );
+}
+
+/** A code tile that opens on click to show the usual cause and what Preflight does about it. */
+function CodeTile({ c }: { c: Code }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className={`${c.kind === "risk" ? "risk" : ""}${open ? " open" : ""}`}>
+      <button type="button" className="code-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)} data-tilt>
+        <span className="code-name">{c.code}</span>
+        <span className="label">{c.http} · {c.kind === "prevent" ? "Prevented" : "Risk lowered"}<span className="code-pm" aria-hidden>{open ? "–" : "+"}</span></span>
+        <span className="code-more" hidden={!open}>
+          <span><b>Cause</b> {c.cause}</span>
+          <span><b>Preflight</b> {c.how}</span>
+        </span>
+      </button>
+    </li>
   );
 }

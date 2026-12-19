@@ -8,6 +8,7 @@ import { Inspect } from "@/components/Inspect";
 import { ProofSection } from "@/components/ProofSection";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Faq } from "@/components/Faq";
+import { Tilt } from "@/components/Tilt";
 
 export default function Home() {
   const preload = ["01", "02", "03", "04"].map((id) => findItem(id)!.thumb);
@@ -26,6 +27,7 @@ export default function Home() {
         <Faq />
       </main>
       <Footer />
+      <Tilt />
     </>
   );
 }

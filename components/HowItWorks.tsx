@@ -32,7 +32,7 @@ export function HowItWorks() {
           <span className="label">(03) How it works</span>
           <h2 id="how-title" className="h2 display">Check.<br />Fix.<br />Prove.</h2>
         </div>
-        <div className={`stack${open ? " open" : ""}`} aria-hidden>
+        <div className={`stack${open ? " open" : ""}`} aria-hidden data-tilt>
           {STEPS.map((s, i) => (
             <div key={s.n} className={`plane p${i}${active === i ? " on" : ""}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -53,7 +53,7 @@ export function Footer() {
             <span className="label foot-note">Free. No login, no key.</span>
           </form>
         </div>
-        <div className="foot-word" aria-hidden>PREFLIGHT</div>
+        <div className="foot-word" aria-hidden>{"PREFLIGHT".split("").map((ch, i) => <span key={i}>{ch}</span>)}</div>
         <div className="foot-bottom label">
           <span>© 2026 Preflight · MIT licence</span>
           <span>Try-on by Clothsy AI</span>

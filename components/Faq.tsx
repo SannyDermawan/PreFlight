@@ -17,7 +17,7 @@ export function Faq() {
         <div className="faq-left">
           <span className="label">(06) Questions</span>
           <h2 id="faq-title" className="h2 display">Before<br />you ask.</h2>
-          <div className="faq-pic">
+          <div className="faq-pic" data-tilt>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.src} alt="" loading="lazy" width={1086} height={1448} />
           </div>
