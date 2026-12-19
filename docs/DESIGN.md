@@ -24,7 +24,7 @@ camera viewfinder laid over a fashion catalog: thin lines, numbers in mono, one 
 | `--panel` | `#F5F5F5` | Product tiles, inputs, code cells |
 | `--accent` | `#E5321B` | FIX and BLOCKED, slider handle, crosshair, focus ring. 4.37:1 against white, so it is used for icons, borders, fills and large text, never for small body text |
 | `--dark` | `#111111` | Stats block, detail-panel action button |
-| Hero cell glow | `rgba(11,11,11,0.07)` | 16 px hero grid cells near the pointer, drawn on a canvas (PRD 5E) |
+| Hero aura | `--aura-rgb: 46 72 138` (navy) | Halo rings, bloom, light sweep, floor shadow, 3D rim light and the 16 px cells near the pointer |
 
 No cream, beige, off-white or gradients. No purple. Shadows: none, except a 1 px line.
 Radius: 0 everywhere; 2 px only on chips and inputs.
@@ -54,7 +54,7 @@ own origin (no request to Google at runtime).
   two bordered cells in the bottom corners carry the verdict and the "Check your photos" link.
   Below 1000 px everything stacks: garment, facts in two columns, tagline, button, cells.
 - Landing sections (light take on a dark tech-fashion layout): hero garment turns slowly in 3D and tilts
-  toward the pointer, over a dial of rings and a soft red aura, with a floor shadow; (01) one photo beside
+  toward the pointer, over a dial of rings and a layered navy aura (bloom, ring, slow light sweep), with a navy-tinted floor shadow; (01) one photo beside
   its ten checks as bordered rows; (02) catalog as bordered cards with number, score, verdict and Clothsy
   code tags, black Inspect bar on hover; (03) how it works as three tilted layers that pull apart; (04)
   proof slider; (05) Clothsy codes as tiles; (06) FAQ grid beside a garment. Section titles are large mono

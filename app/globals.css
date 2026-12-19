@@ -135,7 +135,7 @@ p { margin: 0; }
 @property --turn { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
 @property --fy { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @keyframes hx-turn { 0% { --turn: 0deg; } 25% { --turn: 24deg; } 75% { --turn: -24deg; } 100% { --turn: 0deg; } }
-.hx { --aura-rgb: 112 150 214; }
+.hx { --aura-rgb: 46 72 138; }
 .hx-halo { position: absolute; left: 50%; top: 50%; width: min(78vh, 680px, 100vw); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none;
   background:
     radial-gradient(closest-side, rgb(var(--aura-rgb) / 0.06) 28%, rgb(var(--aura-rgb) / 0.30) 50%, rgb(var(--aura-rgb) / 0.42) 60%, rgb(var(--aura-rgb) / 0.16) 74%, rgb(var(--aura-rgb) / 0) 92%),

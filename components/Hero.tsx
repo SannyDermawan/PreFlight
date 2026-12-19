@@ -34,7 +34,7 @@ function startCellGlow(el: HTMLElement | null, cv: HTMLCanvasElement | null): ((
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const lit = new Map<string, number>(); // "col,row" -> time lit
-    const aura = (getComputedStyle(el).getPropertyValue("--aura-rgb").trim() || "112 150 214").split(/[ ,]+/).join(",");
+    const aura = (getComputedStyle(el).getPropertyValue("--aura-rgb").trim() || "46 72 138").split(/[ ,]+/).join(",");
     let raf = 0;
     let dpr = 1;
 
