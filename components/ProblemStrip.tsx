@@ -13,11 +13,11 @@ const CODES: { code: string; http: number; cause: string; how: string; kind: "pr
 /** The nine Clothsy error codes as tiles; the full handling table sits behind one toggle. */
 export function ProblemStrip() {
   return (
-    <section className="section" aria-labelledby="codes-title">
+    <section id="codes" className="section" aria-labelledby="codes-title">
       <div className="wrap">
         <div className="look-head">
-          <span className="label">(04) The Clothsy rules</span>
-          <h2 id="codes-title" className="h2">Nine ways a try-on fails before it starts.</h2>
+          <span className="label">(05) The Clothsy rules</span>
+          <h2 id="codes-title" className="h2 display">Nine ways a try-on fails before it starts.</h2>
         </div>
         <ul className="code-tiles">
           {CODES.map((c) => (

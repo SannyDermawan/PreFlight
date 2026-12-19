@@ -53,10 +53,14 @@ own origin (no request to Google at runtime).
   bracketed mono blocks left and right; the tagline and one black button sit under the garment;
   two bordered cells in the bottom corners carry the verdict and the "Check your photos" link.
   Below 1000 px everything stacks: garment, facts in two columns, tagline, button, cells.
-- Landing is image-led, like a collection page: photos carry each section and copy is a headline
-  plus one-line captions. Order: hero, the 16-photo demo catalog checked live (4 / 3 / 2 columns,
-  verdict chip on the photo, one mono reason line under it), proof slider, how it works (one photo
-  and one line per step), the nine Clothsy codes as tiles with the full table behind a toggle, FAQ.
+- Landing sections (light take on a dark tech-fashion layout): hero garment turns slowly in 3D and tilts
+  toward the pointer, over a dial of rings and a soft red aura, with a floor shadow; (01) one photo beside
+  its ten checks as bordered rows; (02) catalog as bordered cards with number, score, verdict and Clothsy
+  code tags, black Inspect bar on hover; (03) how it works as three tilted layers that pull apart; (04)
+  proof slider; (05) Clothsy codes as tiles; (06) FAQ grid beside a garment. Section titles are large mono
+  uppercase. The page shares the 16 px grid, fainter below the hero.
+- Footer: brand line, three link columns, a "check a photo now" URL field that opens /check with it,
+  a full-width PREFLIGHT wordmark, then copyright, Clothsy credit, the AI-generated note and back to top.
 - `/check`: catalog grid 4 columns ≥ 1200 px, 3 at ≥ 900, 2 below; detail panel 420 px on the right
   (Kaleta), a bottom sheet under 900 px.
 

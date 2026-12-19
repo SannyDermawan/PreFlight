@@ -40,11 +40,11 @@ export function ProofSection() {
   const item = findItem(pair?.fixed.itemId ?? single?.itemId ?? FALLBACK_ID)!;
 
   return (
-    <section className="section" aria-labelledby="proof-title">
+    <section id="proof" className="section" aria-labelledby="proof-title">
       <div className="wrap">
         <div className="look-head">
-          <span className="label">(02) Proof</span>
-          <h2 id="proof-title" className="h2">Don’t take the score’s word for it.</h2>
+          <span className="label">(04) Proof</span>
+          <h2 id="proof-title" className="h2 display">Don’t take the score’s word for it.</h2>
           <p className="look-sub">{pair || single
             ? "A real Clothsy try-on, recorded with our capture script. Replay costs nothing."
             : "No try-ons recorded yet, so this is one photo before and after auto-fix, checked again."}</p>

@@ -4,6 +4,7 @@ import { Hero } from "@/components/Hero";
 import { Loader, loaderScript } from "@/components/Loader";
 import { ProblemStrip } from "@/components/ProblemStrip";
 import { Lookbook } from "@/components/Lookbook";
+import { Inspect } from "@/components/Inspect";
 import { ProofSection } from "@/components/ProofSection";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Faq } from "@/components/Faq";
@@ -17,9 +18,10 @@ export default function Home() {
       <Header current="home" />
       <main id="main">
         <Hero />
+        <Inspect />
         <Lookbook />
-        <ProofSection />
         <HowItWorks />
+        <ProofSection />
         <ProblemStrip />
         <Faq />
       </main>

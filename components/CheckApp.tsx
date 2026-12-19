@@ -9,12 +9,20 @@ import { ProductCard } from "./ProductCard";
 
 export function CheckApp() {
   const params = useSearchParams();
-  const [tab, setTab] = useState<"demo" | "yours">(params.get("tab") === "yours" ? "yours" : "demo");
+  const [tab, setTab] = useState<"demo" | "yours">(params.get("tab") === "yours" || params.get("url") ? "yours" : "demo");
   const [selected, setSelected] = useState<string | null>(params.get("item") ? `demo-${params.get("item")}` : null);
   const [open, setOpen] = useState(Boolean(params.get("item")));
   const entries = useEntries();
 
   useEffect(() => { if (tab === "demo") runDemo(); }, [tab]);
+  // A URL handed over from the footer form (/check?url=…) is checked once, as if pasted here.
+  const handed = useRef<string | null>(null);
+  useEffect(() => {
+    const u = params.get("url");
+    if (!u || handed.current === u) return;
+    handed.current = u;
+    addUrl(u, "").then((key) => { if (key) { setSelected(key); setOpen(true); } });
+  }, [params]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };

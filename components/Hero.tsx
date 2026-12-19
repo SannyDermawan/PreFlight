@@ -77,6 +77,9 @@ function startCellGlow(el: HTMLElement | null, cv: HTMLCanvasElement | null): ((
         }
       }
       if (!raf) raf = requestAnimationFrame(draw);
+      // tilt the garment toward the pointer, a few degrees at most
+      el.style.setProperty("--tx", (((e.clientX - box.left) / box.width - 0.5) * 16).toFixed(2) + "deg");
+      el.style.setProperty("--ty", (((e.clientY - box.top) / box.height - 0.5) * -8).toFixed(2) + "deg");
     };
     el.addEventListener("pointermove", onMove);
     return () => { el.removeEventListener("pointermove", onMove); ro.disconnect(); cancelAnimationFrame(raf); };
@@ -116,6 +119,15 @@ export function Hero() {
         </div>
 
         <figure className={`hx-stage${scan ? " scan" : ""}`}>
+          <div className="hx-halo" aria-hidden>
+            <svg viewBox="-100 -100 200 200" className="hx-rings">
+              <circle r="96" /><circle r="78" className="dash" /><circle r="60" /><circle r="34" className="dash" />
+              {Array.from({ length: 72 }, (_, i) => <line key={i} x1="0" y1={i % 6 ? -92 : -88} x2="0" y2="-96" transform={`rotate(${i * 5})`} />)}
+              <line x1="-100" y1="0" x2="-64" y2="0" /><line x1="64" y1="0" x2="100" y2="0" />
+              <line x1="0" y1="64" x2="0" y2="100" />
+            </svg>
+          </div>
+          <div className="hx-floor" aria-hidden />
           <div className="hx-pic">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.src} alt={`${item.title}, an AI-generated demo photo`} width={1086} height={1448} fetchPriority="high" />
