@@ -59,6 +59,13 @@ own origin (no request to Google at runtime).
   code tags, black Inspect bar on hover; (03) how it works as three tilted layers that pull apart; (04)
   proof slider; (05) Clothsy codes as tiles; (06) FAQ grid beside a garment. Section titles are large mono
   uppercase. The page shares the 16 px grid, fainter below the hero.
+- Hero 3D garment: public/demo/garment-01.glb, built headless in Blender (bpy 5.3) by
+  scripts/garment3d.py from the front photo. The outline is traced from the photo and the body is padded
+  out from it; the back reuses the photo as seen from behind, because no back photo exists. Drawn with
+  three.js; drag sideways, arrow keys or double-click to face front; gentle sway when idle (off for
+  reduced motion). The flat photo stays underneath until the model loads, and stays if WebGL is missing.
+- Intro: the viewfinder counts real image loading, then grows into the hero garment's exact box while the
+  white cover gives way to the grid; the nav, HUD blocks and buttons then come in one after another.
 - Interactions: the catalog is one sideways row (swipe on touch, drag or sideways scroll with a mouse,
   arrow buttons and arrow keys, snap points, progress line) with All / Ready / Fix / Blocked filter chips;
   cards and code tiles tilt a few degrees toward the mouse with a faint red spot under it; pointing at a

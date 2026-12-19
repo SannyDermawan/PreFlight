@@ -58,6 +58,11 @@ cluttered bed, blur, a crop, two items, a tiny file, a SKU as the title), so the
 defects. That also means the demo stats are a demo, not a benchmark. Try-on results are labelled
 "AI-generated preview".
 
+The 3D garment in the hero (`public/demo/garment-01.glb`) was built headless in Blender by
+`scripts/garment3d.py` from demo photo 01. Its outline is traced from the photo and the body is padded
+out from it. No photo of the back exists, so the back shows the same photo as seen from behind.
+Rebuild it with `pip install bpy pillow` and `python scripts/garment3d.py <photo> <out.glb> <texture.jpg>`.
+
 ## Run it
 
 ```bash

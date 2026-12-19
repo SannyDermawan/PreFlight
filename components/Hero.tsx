@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { formatBytes, type CheckResult } from "@/lib/checks";
 import { findItem } from "@/lib/catalog";
 import { runItems, useEntries } from "@/lib/client/results";
+import { Garment3D } from "./Garment3D";
 import { useDecode } from "./useDecode";
 
 const HERO_ID = "01";
@@ -94,6 +95,7 @@ export function Hero() {
   useEffect(() => startCellGlow(ref.current, cv.current), []);
 
   useEffect(() => { runItems([HERO_ID]); }, []);
+  const on3d = useCallback(() => ref.current?.classList.add("g3d-ready"), []);
   const scan = entry?.state === "done";
 
   const r = entry?.result;
@@ -131,6 +133,7 @@ export function Hero() {
           <div className="hx-pic">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.src} alt={`${item.title}, an AI-generated demo photo`} width={1086} height={1448} fetchPriority="high" />
+            <Garment3D src="/demo/garment-01.glb" onReady={on3d} />
             <span className="scanline" />
           </div>
           <figcaption className="sr-only">Live check of demo item {item.id}: {r ? `${r.report.verdict}, score ${r.report.score}` : "checking"}</figcaption>

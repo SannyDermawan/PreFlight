@@ -7,6 +7,12 @@ import { addFiles, addUrl, runDemo, useEntries } from "@/lib/client/results";
 import { DetailPanel } from "./DetailPanel";
 import { ProductCard } from "./ProductCard";
 
+/** Remounts the app when the query changes, so a link to ?tab=yours or ?item=08 always takes effect. */
+export function CheckKeyed() {
+  const params = useSearchParams();
+  return <CheckApp key={`${params.get("tab") ?? ""}|${params.get("item") ?? ""}|${params.get("url") ?? ""}`} />;
+}
+
 export function CheckApp() {
   const params = useSearchParams();
   const [tab, setTab] = useState<"demo" | "yours">(params.get("tab") === "yours" || params.get("url") ? "yours" : "demo");
@@ -94,7 +100,7 @@ function AddPhotos({ onAdded }: { onAdded: (key: string | null) => void }) {
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <button type="button" className="btn" onClick={() => input.current?.click()}>Choose photos</button>
         <span className="muted">or drop them here. Any format; nothing is uploaded.</span>
-        <input ref={input} type="file" multiple accept="image/*,.heic,.heif,.webp,.avif" hidden onChange={(e) => { files(e.target.files); e.target.value = ""; }} />
+        <input ref={input} type="file" aria-label="Choose photos to check" multiple accept="image/*,.heic,.heif,.webp,.avif" hidden onChange={(e) => { files(e.target.files); e.target.value = ""; }} />
       </div>
       <form className="url-row" style={{ flexWrap: "wrap" }} onSubmit={async (e) => {
         e.preventDefault();

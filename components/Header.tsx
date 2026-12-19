@@ -4,7 +4,7 @@ export const REPO_URL = "https://github.com/SannyDermawan/PreFlight";
 
 export function Header({ current }: { current?: "home" | "check" | "report" }) {
   return (
-    <header className="header">
+    <header className="header" id="top">
       <div className="wrap">
         <Link href="/" className="brand" aria-label="Preflight home">
           <span className="brand-mark" aria-hidden><span /></span>
@@ -58,7 +58,7 @@ export function Footer() {
           <span>© 2026 Preflight · MIT licence</span>
           <span>Try-on by Clothsy AI</span>
           <span>Demo photos and the model are AI-generated, not real products or people</span>
-          <a href="#main">Back to top ↑</a>
+          <a href="#top">Back to top ↑</a>
         </div>
       </div>
     </footer>
