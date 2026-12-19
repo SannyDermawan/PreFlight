@@ -11,8 +11,8 @@ export function Faq() {
   return (
     <section className="section" aria-labelledby="faq-title">
       <div className="wrap">
-        <div className="section-head">
-          <span className="label">(06) Questions</span>
+        <div className="look-head">
+          <span className="label">(05) Questions</span>
           <h2 id="faq-title" className="h2">What it does, and what it doesn’t.</h2>
         </div>
         <div className="faq">

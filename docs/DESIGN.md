@@ -53,6 +53,10 @@ own origin (no request to Google at runtime).
   bracketed mono blocks left and right; the tagline and one black button sit under the garment;
   two bordered cells in the bottom corners carry the verdict and the "Check your photos" link.
   Below 1000 px everything stacks: garment, facts in two columns, tagline, button, cells.
+- Landing is image-led, like a collection page: photos carry each section and copy is a headline
+  plus one-line captions. Order: hero, the 16-photo demo catalog checked live (4 / 3 / 2 columns,
+  verdict chip on the photo, one mono reason line under it), proof slider, how it works (one photo
+  and one line per step), the nine Clothsy codes as tiles with the full table behind a toggle, FAQ.
 - `/check`: catalog grid 4 columns ≥ 1200 px, 3 at ≥ 900, 2 below; detail panel 420 px on the right
   (Kaleta), a bottom sheet under 900 px.
 

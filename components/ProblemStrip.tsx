@@ -10,30 +10,42 @@ const CODES: { code: string; http: number; cause: string; how: string; kind: "pr
   { code: "GARMENT_REJECTED", http: 422, cause: "No clear garment, or several items", how: "Item count, framing and crop heuristics. Lowers the risk only.", kind: "risk" },
 ];
 
+/** The nine Clothsy error codes as tiles; the full handling table sits behind one toggle. */
 export function ProblemStrip() {
   return (
     <section className="section" aria-labelledby="codes-title">
       <div className="wrap">
-        <div className="section-head">
-          <span className="label">(01) The problem</span>
-          <div>
-            <h2 id="codes-title" className="h2">Nine ways a try-on fails before it starts.</h2>
-            <p>Each one is an error code from the Clothsy API docs. Seven can be ruled out before you spend a credit. Two can only be made less likely, and Preflight says so.</p>
-          </div>
+        <div className="look-head">
+          <span className="label">(04) The Clothsy rules</span>
+          <h2 id="codes-title" className="h2">Nine ways a try-on fails before it starts.</h2>
         </div>
-        <table className="codes">
-          <thead><tr><th scope="col">Clothsy code</th><th scope="col">Usual cause</th><th scope="col">What Preflight does</th><th scope="col">Result</th></tr></thead>
-          <tbody>
-            {CODES.map((c) => (
-              <tr key={c.code}>
-                <td className="code">{c.code} <span className="muted">{c.http}</span></td>
-                <td>{c.cause}</td>
-                <td className="how">{c.how}</td>
-                <td><span className={`tag${c.kind === "risk" ? " risk" : ""}`}>{c.kind === "prevent" ? "Prevented" : "Risk lowered"}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="code-tiles">
+          {CODES.map((c) => (
+            <li key={c.code} className={c.kind === "risk" ? "risk" : ""}>
+              <span className="code-name">{c.code}</span>
+              <span className="label">{c.http} · {c.kind === "prevent" ? "Prevented" : "Risk lowered"}</span>
+            </li>
+          ))}
+        </ul>
+        <details className="codes-more">
+          <summary>How Preflight handles each one<span className="pm" aria-hidden /></summary>
+          <p className="muted codes-note">All nine come from the Clothsy API docs. Seven can be ruled out before a credit is spent. The two photo rejections can only be made less likely.</p>
+          <div className="codes-scroll">
+            <table className="codes">
+              <thead><tr><th scope="col">Clothsy code</th><th scope="col">Usual cause</th><th scope="col">What Preflight does</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                {CODES.map((c) => (
+                  <tr key={c.code}>
+                    <td className="code">{c.code} <span className="muted">{c.http}</span></td>
+                    <td>{c.cause}</td>
+                    <td className="how">{c.how}</td>
+                    <td><span className={`tag${c.kind === "risk" ? " risk" : ""}`}>{c.kind === "prevent" ? "Prevented" : "Risk lowered"}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </section>
   );

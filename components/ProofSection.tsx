@@ -42,14 +42,12 @@ export function ProofSection() {
   return (
     <section className="section" aria-labelledby="proof-title">
       <div className="wrap">
-        <div className="section-head">
-          <span className="label">(03) Proof</span>
-          <div>
-            <h2 id="proof-title" className="h2">Don’t take the score’s word for it.</h2>
-            <p>{pair || single
-              ? "A real Clothsy try-on, recorded with our capture script. Replay costs nothing; Live on the check page spends a credit."
-              : "No try-ons are recorded yet, so this compares a demo photo before and after auto-fix, checked again in your browser. Recorded try-ons appear here once captured."}</p>
-          </div>
+        <div className="look-head">
+          <span className="label">(02) Proof</span>
+          <h2 id="proof-title" className="h2">Don’t take the score’s word for it.</h2>
+          <p className="look-sub">{pair || single
+            ? "A real Clothsy try-on, recorded with our capture script. Replay costs nothing."
+            : "No try-ons recorded yet, so this is one photo before and after auto-fix, checked again."}</p>
         </div>
         <div ref={ref} className="proof">
           <div>
