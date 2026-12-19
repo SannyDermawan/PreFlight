@@ -182,7 +182,7 @@ p { margin: 0; }
 @media (max-width: 1000px) {
   .hx-inner { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 0 var(--pad) 28px; }
   .hx-top { grid-column: 1 / -1; padding: 16px 0 0; }
-  .hx-stage { position: static; grid-column: 1 / -1; height: min(92vw, 520px); }
+  .hx-stage { position: relative; grid-column: 1 / -1; height: min(92vw, 520px); }
   .hx-pic { height: 100%; }
   .hx-side { position: static; transform: none; white-space: normal; padding: 12px 14px; }
   .hx-side.r { text-align: left; }
@@ -656,3 +656,4 @@ button.crow:hover, .crow[aria-pressed="true"] { background: var(--panel); }
 .nf { min-height: 60vh; display: grid; align-items: center; background-image: linear-gradient(to right, #f3f3f3 1px, transparent 1px), linear-gradient(to bottom, #f3f3f3 1px, transparent 1px); background-size: 16px 16px; }
 .nf-inner { display: grid; gap: 16px; padding-top: 80px; padding-bottom: 80px; }
 .nf-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+@media (max-width: 1000px) { .g3d-hint { bottom: auto; top: -4%; } }
