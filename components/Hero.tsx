@@ -34,6 +34,7 @@ function startCellGlow(el: HTMLElement | null, cv: HTMLCanvasElement | null): ((
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const lit = new Map<string, number>(); // "col,row" -> time lit
+    const aura = (getComputedStyle(el).getPropertyValue("--aura-rgb").trim() || "112 150 214").split(/[ ,]+/).join(",");
     let raf = 0;
     let dpr = 1;
 
@@ -55,7 +56,7 @@ function startCellGlow(el: HTMLElement | null, cv: HTMLCanvasElement | null): ((
         if (age > FADE) { lit.delete(key); continue; }
         const [c, r] = key.split(",").map(Number);
         const a = 1 - age / FADE;
-        ctx.fillStyle = `rgba(11,11,11,${(0.07 * a).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${aura},${(0.16 * a).toFixed(3)})`;
         ctx.fillRect(c * CELL + 1, r * CELL + 1, CELL - 1, CELL - 1);
       }
       raf = lit.size ? requestAnimationFrame(draw) : 0;

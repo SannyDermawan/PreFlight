@@ -24,6 +24,7 @@ export function Garment3D({ src, onReady }: { src: string; onReady: () => void }
     const start = async () => {
       const THREE = await import("three");
       const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+      const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
       if (disposed) return;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
@@ -33,15 +34,30 @@ export function Garment3D({ src, onReady }: { src: string; onReady: () => void }
       }
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.toneMappingExposure = 0.9;
       renderer.setClearColor(0x000000, 0);
       const canvas = renderer.domElement;
       canvas.className = "g3d-canvas";
       host.appendChild(canvas);
 
       const scene = new THREE.Scene();
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d9d9, 2.2));
-      const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-2, 3, 4); scene.add(key);
-      const rim = new THREE.DirectionalLight(0xffe2dc, 1.1); rim.position.set(3, 1, -3); scene.add(rim);
+      // Studio light: a soft room for reflections, a key from the upper left, and two rim lights in the
+      // aura colour so the edges of the fabric catch the glow behind it.
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.45;
+      const auraCss = getComputedStyle(host).getPropertyValue("--aura-rgb").trim() || "120 150 200";
+      const [ar, ag, ab] = auraCss.split(/[ ,]+/).map(Number);
+      const aura = new THREE.Color(ar / 255, ag / 255, ab / 255);
+      const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(-2.5, 3, 4); scene.add(key);
+      const fill = new THREE.DirectionalLight(0xffffff, 0.15); fill.position.set(3, -1, 3); scene.add(fill);
+      const rimL = new THREE.DirectionalLight(aura, 3.2); rimL.position.set(-4, 1.5, -3); scene.add(rimL);
+      const rimR = new THREE.DirectionalLight(aura, 2.4); rimR.position.set(4, 0.5, -3); scene.add(rimR);
+      const knit = await new THREE.TextureLoader().loadAsync("/demo/knit-normal.png");
+      knit.wrapS = knit.wrapT = THREE.RepeatWrapping;
+      knit.repeat.set(9, 12);
+      knit.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
       const gltf = await new GLTFLoader().loadAsync(src);
       if (disposed) { renderer.dispose(); canvas.remove(); return; }
@@ -51,8 +67,17 @@ export function Garment3D({ src, onReady }: { src: string; onReady: () => void }
       model.position.sub(bbox.getCenter(new THREE.Vector3()));
       const pivot = new THREE.Group(); pivot.add(model); scene.add(pivot);
       model.traverse((o) => {
-        const m = (o as { material?: { side?: number; roughness?: number } }).material;
-        if (m) { m.side = THREE.DoubleSide; m.roughness = 0.75; }
+        const mesh = o as InstanceType<typeof THREE.Mesh>;
+        const m = mesh.isMesh ? (mesh.material as InstanceType<typeof THREE.MeshStandardMaterial>) : null;
+        if (m) {
+          // Cotton jersey: matte, a soft sheen at grazing angles, and a knit normal map for the stitches.
+          mesh.material = new THREE.MeshPhysicalMaterial({
+            map: m.map, side: THREE.DoubleSide, roughness: 0.84, metalness: 0,
+            normalMap: knit, normalScale: new THREE.Vector2(0.55, 0.55),
+            sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff),
+          });
+          m.dispose();
+        }
       });
 
       // A long lens keeps the front view lined up with the photo underneath, with a little depth.
@@ -129,7 +154,7 @@ export function Garment3D({ src, onReady }: { src: string; onReady: () => void }
         canvas.removeEventListener("pointerdown", down); canvas.removeEventListener("pointermove", move);
         canvas.removeEventListener("pointerup", up); canvas.removeEventListener("pointercancel", up);
         canvas.removeEventListener("dblclick", dbl); host.removeEventListener("keydown", keys);
-        renderer.dispose(); canvas.remove();
+        renderer.dispose(); pmrem.dispose(); knit.dispose(); canvas.remove();
       };
     };
     // Load after the page has settled, so the photo paints first.

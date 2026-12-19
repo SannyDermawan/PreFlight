@@ -20,7 +20,7 @@ photo, out_glb, tex_path = sys.argv[1], sys.argv[2], sys.argv[3]
 src = Image.open(photo).convert("RGB")
 W0, H0 = src.size
 # Texture: the photo, capped at 1024 px tall, with the background turned pure white.
-STEP = 13  # grid step in source pixels
+STEP = 9  # grid step in source pixels
 gw, gh = W0 // STEP, H0 // STEP
 small = np.asarray(src.resize((gw, gh), Image.BILINEAR)).astype(np.int16)
 
@@ -88,6 +88,31 @@ t = np.clip(d / min(dmax * 0.55, 7.0), 0, 1)
 h = (np.sqrt(1 - (1 - t) ** 2)) * 0.26   # half-thickness in model units
 h = np.array(Image.fromarray((h / 0.26 * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))) / 255 * 0.26
 h[~mask] = 0
+
+# Folds: soft horizontal ripples (stronger on the sleeves and near the hem and cuffs), plus diagonal
+# drag lines from the underarms, modulated by a smooth random field so no two folds look the same.
+rng = np.random.default_rng(7)
+def smooth_noise(sigma):
+    n = (rng.random((gh, gw)) * 255).astype(np.uint8)
+    n = np.array(Image.fromarray(n).filter(ImageFilter.GaussianBlur(sigma))).astype(np.float64)
+    return (n - n.mean()) / (n.std() + 1e-6)
+yy, xx = np.mgrid[0:gh, 0:gw].astype(np.float64)
+cols = np.nonzero(mask.any(axis=0))[0]; rows = np.nonzero(mask.any(axis=1))[0]
+x0, x1 = cols.min(), cols.max(); y0, y1 = rows.min(), rows.max()
+body_l = x0 + (x1 - x0) * 0.24; body_r = x0 + (x1 - x0) * 0.76
+sleeve = np.clip(np.maximum(body_l - xx, xx - body_r) / ((x1 - x0) * 0.08), 0, 1)
+low = np.clip((yy - (y0 + (y1 - y0) * 0.72)) / ((y1 - y0) * 0.28), 0, 1)
+n1, n2 = smooth_noise(4), smooth_noise(9)
+ripple = np.sin(yy / 2.3 + n1 * 1.6) * (0.35 + 0.65 * sleeve + 0.5 * low) * (0.6 + 0.4 * n2)
+armpit_y = y0 + (y1 - y0) * 0.22
+drag = np.zeros_like(yy)
+for side in (-1, 1):
+    ax = body_l if side < 0 else body_r
+    dist = np.abs((xx - ax) * 0.8 * side - (yy - armpit_y))       # lines running down and inward
+    reach = np.exp(-((xx - ax) ** 2 + (yy - armpit_y) ** 2) / (2 * ((x1 - x0) * 0.16) ** 2))
+    drag += np.cos(dist / 1.6) * reach
+folds = (ripple * 0.016 + drag * 0.020 + n2 * 0.008) * np.clip(t * 1.4, 0, 1)
+h = np.where(mask, h + folds, 0)
 
 # Vertices on grid corners; a corner belongs to the garment if any neighbouring cell does.
 bm = bmesh.new()
@@ -164,9 +189,13 @@ bpy.context.view_layer.objects.active = obj
 obj.select_set(True)
 # Smooth the inflated surface a little without changing the outline much.
 mod = obj.modifiers.new("smooth", "CORRECTIVE_SMOOTH")
-mod.iterations = 6
+mod.iterations = 2
 mod.use_pin_boundary = True
 bpy.ops.object.modifier_apply(modifier=mod.name)
+dec = obj.modifiers.new("dec", "DECIMATE"); dec.ratio = 0.45
+bpy.ops.object.modifier_apply(modifier=dec.name)
+for p in mesh.polygons:
+    p.use_smooth = True
 
 bpy.ops.export_scene.gltf(filepath=out_glb, export_format="GLB", use_selection=True,
                           export_image_format="JPEG", export_jpeg_quality=82,
