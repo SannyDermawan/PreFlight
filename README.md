@@ -1,94 +1,196 @@
-# Preflight
+<div align="center">
+  <h1>Preflight</h1>
+  <p><strong>Know which product photos will fail try-on, before your shoppers do.</strong></p>
+  <p>Preflight checks a store's product photos against the Clothsy AI try-on API's own rules and against photo quality, in the browser, for free. Each photo gets READY, FIX or BLOCKED, a 0–100 score and a reason with a number. Auto-fix repairs what it honestly can, and a real Clothsy try-on proves the result and shows how long it took.</p>
+  <p>
+    <a href="https://preflight-bice-seven.vercel.app"><strong>Live app</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#try-it-in-two-minutes"><strong>Try it</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#how-it-works"><strong>How it works</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#how-preflight-uses-clothsy"><strong>Clothsy integration</strong></a>
+    &nbsp;|&nbsp;
+    <a href="lib/checks/thresholds.ts"><strong>Thresholds</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#business-model-and-go-to-market"><strong>Business model</strong></a>
+  </p>
+  <p>
+    <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white">
+    <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
+    <img alt="Vitest 83 tests" src="https://img.shields.io/badge/Vitest_83_tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white">
+    <img alt="three.js" src="https://img.shields.io/badge/three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white">
+    <img alt="Clothsy try-on API" src="https://img.shields.io/badge/Clothsy-try--on_API-2E488A?style=for-the-badge">
+    <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white">
+    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge"></a>
+  </p>
+</div>
 
-**Know which product photos will fail try-on, before your shoppers do.**
+<img src="docs/readme/landing.jpg" alt="Preflight landing page: a 3D striped top inside a dial, with the photo's format, size, sharpness and framing read out beside it" width="100%">
 
-Preflight checks a store's product photos against the Clothsy AI try-on API's own rules and against
-photo quality, in the browser, for free. Each photo gets READY, FIX or BLOCKED, a 0–100 score and a
-reason with a number ("36% of left edge", "5.6 MB"). Auto-fix repairs what it honestly can. A real
-Clothsy try-on then proves the result and shows how long it took.
+<img src="docs/readme/check-demo.gif" alt="Walkthrough of the check page: 16 demo photos are checked in the browser, item 08 opens with every check and its number, and Auto-fix shows what it can repair" width="100%">
 
-Built for HackTheFashion Global'26, Try-On Commerce track.
+| Live and free | Tested | Honest about what it knows |
+|---|---|---|
+| [The app](https://preflight-bice-seven.vercel.app) checks photos in the browser with no login, no key and no upload | 83 Vitest tests: format sniffing, size, every URL rule, auto-fix, and one test per demo photo that guards the verdict it should earn | API rules are checked exactly; photo quality is a heuristic, and the page and this README say which is which |
 
-Live: https://preflight-bice-seven.vercel.app
+| Project | |
+|---|---|
+| Hackathon | HackTheFashion Global'26, Try-On Commerce track |
+| Live app | https://preflight-bice-seven.vercel.app |
+| Hosting | Vercel free tier, deployed from `main` |
+| Clothsy API | Integration built from Clothsy's documentation and its `clothsy-ai` SDK. **Not yet verified against the live API**: the API key hasn't arrived, so no real try-on has run yet |
+| Replay try-ons | None recorded yet. They come from the first 3-credit test once the key is set |
+| Demo video | Coming at the end, once the project is ready |
+| License | [MIT](LICENSE) |
 
-## For judges
+---
 
-1. Open the live site. The hero checks a demo photo as you watch. Click **Run Preflight on the demo
-   catalog** to check all 16 demo photos in your browser.
-2. Click a **FIX** card, for example 08. The panel lists every check with its measured value, the red
-   cross marks where the problem is, and **Auto-fix** shows what it can repair and what needs a
-   reshoot.
-3. Open **Your photos** and drop in your own product photo, or paste an image URL. No login, no key.
-   **/report** sums everything up and exports CSV or JSON.
+## The problem
 
-**Replay** shows recorded Clothsy try-ons for free. **Live** sends a photo to Clothsy for real; it
-spends a credit, so it needs the demo passcode and a consent tick.
+A store that adds virtual try-on finds out a product photo doesn't work the moment a shopper taps "Try it on".
+
+- **The API has rules, and catalogs break them.** Clothsy accepts JPEG or PNG up to 4 MB from a reachable HTTPS address. Catalogs are full of WebP files, 6 MB PNGs and image links that redirect.
+- **Bad photos fail quietly.** A flat-lay on a messy bed, a blurred shot, a sleeve cut off by the frame or two garments in one photo can come back rejected or look wrong on the model.
+- **Every failure costs something.** A wasted credit, a broken button in front of a shopper, or a shopper who leaves.
+- **Nobody tells the store why.** An error code says that a photo failed, not which number or which part of the photo caused it.
+
+## The solution
+
+| Problem | How Preflight handles it |
+|---|---|
+| Files the API won't accept | Format is read from the file's bytes, not its name, and size is checked against the 4 MB limit, before any credit is spent |
+| Links the API can't fetch | URL mode fetches the address once on the server the way Clothsy would: HTTPS, default port, public address, HTTP 200, no redirect, 12 s |
+| Photos that may be rejected | Resolution, sharpness, exposure, plain background, framing, cropping, one item and the product title, each with its measured number |
+| Not knowing why | Every result names the number, the limit and the place on the photo, and the Clothsy error code where one applies |
+| Fixing it | Auto-fix converts to JPEG, resizes, compresses under 4 MB, lifts a dim photo and suggests a better title. Blur, clutter and crops get a reshoot instruction instead |
+| Proving it | A real Clothsy try-on puts the photo on a model and measures how long it took (not yet run, see above) |
+| Seeing the whole catalog | `/report` sums up the catalog score and the top reasons, and exports CSV or JSON |
+
+## Why Preflight
+
+- **Before the credit, not after.** Every check runs before a single try-on is spent.
+- **Numbers over adjectives.** "36% of left edge" and "5.6 MB" instead of "bad photo".
+- **Honest about its limits.** Exact checks and heuristics are labelled as such, every threshold is in [`lib/checks/thresholds.ts`](lib/checks/thresholds.ts), and auto-fix never invents pixels.
+- **Private by default.** Uploaded photos are checked in the browser and stay there.
+- **No barrier for a store or a judge.** No login, no key and no account to start.
+
+## Built during the hackathon
+
+Preflight was built from scratch for HackTheFashion Global'26, starting 18 December 2026. The full history is in this repo. The idea of measuring try-on readiness instead of only generating try-ons follows earlier try-on hackathon projects, CASTING and ShadeSpan (see [Credits](#credits)).
+
+---
+
+## Try it in two minutes
+
+1. Open [the live app](https://preflight-bice-seven.vercel.app). The hero reads out the facts of a demo photo. Drag the 3D top to turn it.
+2. Click **Run Preflight on the demo catalog**. All 16 demo photos are checked in your browser.
+3. Click a **FIX** card, for example 08. The panel lists every check with its measured value, the red cross marks where the problem is, and **Auto-fix** shows what it can repair and what needs a reshoot.
+4. Open **Your photos** and drop in your own product photo, or paste an image URL. No login, no key.
+5. Open **/report** for the catalog score, the top reasons and the CSV or JSON export.
+
+**Replay** shows recorded Clothsy try-ons for free, once they are recorded. **Live** sends a photo to Clothsy for real; it spends a credit, so it needs the demo passcode and a consent tick.
+
+## How it works
+
+```mermaid
+flowchart LR
+  P[Product photo or URL] --> A[API rules: format, size, URL]
+  A -->|fails| B[BLOCKED + Clothsy error code]
+  A -->|passes| Q[Photo quality: resolution, sharpness, exposure, background, framing, crop, items, title]
+  Q --> V[READY or FIX + score 0-100]
+  V -->|FIX| F[Auto-fix or reshoot instruction]
+  F --> A
+  V -->|READY| T[Clothsy try-on: Replay or Live]
+  T --> L[Result + latency]
+```
+
+### The checks
+
+| Check | Kind | What it measures | Clothsy error it names |
+|---|---|---|---|
+| Format | Exact | Magic bytes: JPEG or PNG | `UNSUPPORTED_IMAGE` |
+| Size | Exact | File size against 4 MB | `IMAGE_TOO_LARGE` |
+| Image URL | Exact | HTTPS, default port, public address | `INVALID_IMAGE_URL` |
+| Download | Exact | HTTP 200, no redirect, within 12 s | `IMAGE_DOWNLOAD_FAILED` |
+| Resolution | Heuristic | Short side in pixels | — |
+| Sharpness | Heuristic | Laplacian texture score and the width of the garment's outline | — |
+| Exposure | Heuristic | Brightness percentiles and clipped highlights | — |
+| Background | Heuristic | How flat the border ring of the photo is | — |
+| Garment in frame | Heuristic | Share of the frame the garment fills | — |
+| Not cropped | Heuristic | How much of the garment touches each edge | — |
+| One item | Heuristic | A second large shape or a second colour cluster | `GARMENT_REJECTED` |
+| Product title | Heuristic | Length, and whether it names the garment instead of a SKU | — |
+
+The quality checks without a code raise the risk of a rejected or poor try-on, but Clothsy's docs don't tie them to one error, so Preflight doesn't name one.
 
 ## How Preflight uses Clothsy
+
+> **Status:** built from Clothsy's documentation and the `clothsy-ai` SDK. Not yet verified against the live API, because the API key hasn't arrived. This section will be updated after the first 3-credit test.
 
 | Where | Clothsy API | What for |
 |---|---|---|
 | Format and size checks | The documented image rules: JPEG or PNG, max 4 MB | Exact checks, read from the file's bytes, before any credit is spent |
 | URL mode (`/api/check-url`) | The URL rules: HTTPS, default port, public address, HTTP 200, no redirect, 12 s | Fetches the image once, the way Clothsy will |
-| Each failed check | The documented error codes (`UNSUPPORTED_IMAGE`, `IMAGE_TOO_LARGE`, `IMAGE_REJECTED`, `GARMENT_REJECTED`, …) | Names the error a photo would most likely cause |
+| Each failed check | The documented error codes (`UNSUPPORTED_IMAGE`, `IMAGE_TOO_LARGE`, `INVALID_IMAGE_URL`, `IMAGE_DOWNLOAD_FAILED`, `GARMENT_REJECTED`) | Names the error a photo would most likely cause |
 | Live try-on (`/api/tryon`) | `POST /images`, `POST /tryons` with consent and an Idempotency-Key, `GET /tryons/{id}` | Proves the photo on the AI-generated demo model and measures latency |
 | Credit guard (`/api/credits`) | `GET /account` | Stops Live before credits drop below a reserve |
 | Replay (`scripts/capture-demo.ts`) | Same calls as Live | Records try-ons once, so judges can see them without spending credits |
 
-The API key stays on the server. The browser never sees it.
-
 ## What's exact and what's a heuristic
 
-- **Exact:** format (magic bytes, not the file name), the 4 MB limit, and every URL rule. A photo
-  that fails these will be rejected by Clothsy.
-- **Heuristic:** resolution, sharpness, exposure, plain background, framing, cropping, one item and
-  the product title. These lower the chance of `IMAGE_REJECTED` or `GARMENT_REJECTED`; they can't
-  rule it out. The thresholds in `lib/checks/thresholds.ts` were picked and tuned by hand on our 16
-  demo photos and a set of code-drawn test images. They are not a measured accuracy figure.
-- **Known trade-off:** a bright white garment and an overexposed photo look alike to the exposure
-  check, so the washed-out limit is set high and a slightly washed-out photo can pass.
-- **Two items** is flagged as a warning, not a failure, because a colour-blocked garment looks the
-  same to the check. The panel says so.
+- **Exact:** format (magic bytes, not the file name), the 4 MB limit, and every URL rule. A photo that fails these breaks Clothsy's documented rules.
+- **Heuristic:** resolution, sharpness, exposure, plain background, framing, cropping, one item and the product title. These aim to lower the chance of `IMAGE_REJECTED` or `GARMENT_REJECTED`; they can't rule it out. The thresholds in [`lib/checks/thresholds.ts`](lib/checks/thresholds.ts) were picked and tuned by hand on our 16 demo photos and a set of code-drawn test images. They are not a measured accuracy figure.
+- **Known trade-off:** a bright white garment and an overexposed photo look alike to the exposure check, so the washed-out limit is set high and a slightly washed-out photo can pass.
+- **Two items** is flagged as a warning, not a failure, because a colour-blocked garment looks the same to the check. The panel says so.
 
-## Business model and go-to-market
+---
 
-This is a proposed plan. Preflight hasn't launched, has no paying stores and has no prices set.
+## Architecture
 
-- **Check (free):** every Clothsy rule and photo-quality check, auto-fix and the catalog report. It
-  runs in the browser and spends no try-on credits, so it costs very little to serve.
-- **Prove (paid, proposed):** real Clothsy try-ons on a sample of a store's catalog, with latency
-  measured, as a report the store can share before launch.
-- **Bundle (licensed, proposed):** Clothsy offers the check as a step in its own store onboarding.
+```
+┌───────────────────────────────────────────┐
+│ Browser                                   │
+│  Landing, /check, /report (Next.js 16)    │
+│  Check engine: lib/checks on a canvas     │
+│  Auto-fix: lib/client/autofix             │
+│  Hero 3D garment: three.js                │
+└──────────────┬────────────────────────────┘
+               │ only for URL mode and try-ons
+               ▼
+┌───────────────────────────────────────────┐        ┌──────────────────────────┐
+│ Vercel server routes                      │        │ Clothsy try-on API       │
+│  /api/check-url  fetch once, check rules  │        │  /images  /tryons        │
+│  /api/tryon      passcode, consent, cap ──┼──────▶ │  /tryons/{id}  /account  │
+│  /api/tryon/[id] poll the result          │  key   │  (not yet verified live) │
+│  /api/credits    credit reserve           │ server └──────────────────────────┘
+└───────────────────────────────────────────┘  only
+```
 
-Go-to-market starts inside Clothsy's own channel: stores adding Clothsy try-on to Shopify,
-WooCommerce or a custom site check their photos first, for free. The report shows which photos are
-READY before any shopper sees a try-on. As new products are added they get checked too, and stores
-with large or changing catalogs move to Prove. For Clothsy, the hoped-for gain is that more new
-stores get through onboarding and fewer rejected requests reach the try-on API.
+No database, no login and no paid AI services. The demo catalog and any recorded try-ons are static files in `public/demo/`.
 
-## Demo photos
+## Privacy and security
 
-All 16 demo product photos and the try-on model are AI-generated. They are not real products or
-people. Nine were made to carry one problem each (a real WebP file, a real 5.6 MB PNG, a dim room, a
-cluttered bed, blur, a crop, two items, a tiny file, a SKU as the title), so the demo checks genuine
-defects. That also means the demo stats are a demo, not a benchmark. Try-on results are labelled
-"AI-generated preview".
+- **Your photos stay in your browser.** Uploaded photos are decoded and checked on a canvas and are not sent to our server.
+- **URL mode fetches once.** The server downloads the address once, refuses private addresses, follows no redirect, and sends the file back to your browser.
+- **The Clothsy key never reaches the browser.** It lives only in server environment variables.
+- **Live try-on is guarded.** A demo passcode, a consent tick, a fresh Idempotency-Key per click, a limit of 3 starts per visitor per 10 minutes, a total cap per server instance and a credit reserve.
+- **Rate limits on every server route.** URL checks and credit reads 20 a minute per visitor, result polling 30 a minute.
+- **AI-generated images only.** Every demo photo and the try-on model are AI-generated, so the demo shows no real person and borrows no one's product shots.
 
-The 3D garment in the hero (`public/demo/garment-01.glb`) was built headless in Blender by
-`scripts/garment3d.py` from demo photo 01. Its outline is traced from the photo and the body is padded
-out from it. No photo of the back exists, so the back shows the same photo as seen from behind.
-Rebuild it with `pip install bpy pillow` and `python scripts/garment3d.py <photo> <out.glb> <texture.jpg>`.
+---
 
-## Run it
+## Running locally
+
+Requires Node.js 22 or later.
 
 ```bash
 npm install
 npm run dev     # http://localhost:3000, no .env needed
-npm test        # engine, demo catalog, auto-fix and URL inspector tests
 ```
 
-Live try-on is optional. To turn it on, set these in `.env.local` (never committed) or in your
-Vercel project, then redeploy:
+Live try-on is optional. To turn it on, set these in `.env.local` (never committed) or in your Vercel project, then redeploy:
 
 | Variable | Meaning |
 |---|---|
@@ -104,18 +206,88 @@ npm run capture -- 01 05 07:fixed               # shows the plan and your balanc
 npm run capture -- --yes --max 3 01 05 07:fixed # runs it, writes public/demo/tryons/
 ```
 
-## Stack
+### Tests
 
-Next.js (App Router) and TypeScript on Vercel's free tier. All checks run in the browser on a canvas.
-Server routes exist only for URL mode and the Clothsy proxy. No database, no login, no paid AI
-services. Research notes: [docs/RESEARCH.md](docs/RESEARCH.md). Design: [docs/DESIGN.md](docs/DESIGN.md).
+| Suite | Command | Result |
+|---|---|---|
+| Check engine: format sniffing, size, URL rules, verdicts, titles, exposure edge cases | `npm test` | 51 passed |
+| Demo catalog: one test per demo photo guarding its expected verdict | `npm test` | 16 passed |
+| Auto-fix plan and exposure correction | `npm test` | 8 passed |
+| URL inspector: HTTPS, port, private addresses, redirects, status, timeout | `npm test` | 8 passed |
+| Type check, lint and production build | `npx tsc --noEmit`, `npm run lint`, `npm run build` | clean |
+
+All 83 run with `npm test` (Vitest). There are no automated browser tests yet; the pages were checked by hand and with scripted screenshots at desktop and 390 px phone widths.
+
+## Repository structure
+
+```
+├── app/
+│   ├── page.tsx            Landing page
+│   ├── check/              The checker: demo catalog and your photos
+│   ├── report/             Catalog report with CSV and JSON export
+│   └── api/                check-url, tryon, tryon/[id], credits
+├── components/             Hero, 3D garment, catalog rail, detail panel, proof slider, business model, FAQ
+├── lib/
+│   ├── checks/             The check engine: format, quality, title, URL, verdict, thresholds
+│   ├── client/             Canvas decoding, analysis and auto-fix in the browser
+│   └── server/             URL inspector, Clothsy client, rate limits
+├── public/demo/            AI-generated demo catalog, 3D garment, recorded try-ons
+├── scripts/                Demo catalog builder, thumbnails, fixtures, try-on capture, Blender garment build
+├── test/                   Vitest suites and fixture images
+└── docs/                   Design and research notes, README images
+```
+
+---
+
+## Demo photos
+
+All 16 demo product photos and the try-on model are AI-generated. They are not real products or people. Nine were made to carry one problem each (a real WebP file, a real 5.6 MB PNG, a dim room, a cluttered bed, blur, a crop, two items, a tiny file, a SKU as the title), so the demo checks genuine defects. That also means the demo stats are a demo, not a benchmark. Try-on results are labelled "AI-generated preview".
+
+The 3D garment in the hero (`public/demo/garment-01.glb`) was built headless in Blender by `scripts/garment3d.py` from demo photo 01. Its outline is traced from the photo, the body is padded out from it, and the folds are shaped procedurally. No photo of the back exists, so the back shows the same photo as seen from behind. Rebuild it with `pip install bpy pillow` and `python scripts/garment3d.py <photo> <out.glb> <texture.jpg>`.
+
+## Limitations
+
+- **Clothsy integration not yet verified.** The try-on, polling and credit calls follow Clothsy's documentation, but no real try-on has run yet because the API key hasn't arrived. Replay has no recordings yet.
+- **Heuristics, not a trained model.** The photo-quality checks are hand-tuned thresholds on 16 demo photos and code-drawn images. There is no measured accuracy figure.
+- **One photo at a time.** There is no product-feed or store import yet; photos are added by upload or URL.
+- **Live try-on caps are per server instance.** The count lives in memory, so it resets when Vercel starts a new instance.
+- **The 3D hero is a demo piece.** It is built from one front photo, so the back is not real.
+
+## Roadmap
+
+Done:
+
+- The check engine with exact API rules and photo-quality heuristics, each with its number and place on the photo.
+- Auto-fix for format, size, dimensions, exposure and titles, with reshoot instructions for the rest.
+- URL mode that fetches an image once the way Clothsy will.
+- The catalog report with CSV and JSON export.
+- The Live and Replay try-on flows with passcode, consent, Idempotency-Key, caps and a credit reserve.
+- The landing page with a 3D garment built in Blender.
+
+Next:
+
+- Run the first 3-credit Clothsy test, record Replay try-ons, and update this README with what Clothsy confirmed.
+- Check a whole catalog from a product feed instead of one photo at a time.
+- Use recorded try-on outcomes to tune the heuristic thresholds against real results.
+
+## Business model and go-to-market
+
+This is a proposed plan. Preflight hasn't launched, has no paying stores and has no prices set.
+
+<img src="docs/readme/business-model.jpg" alt="The business model section of the landing page: three plans, a go-to-market path and a toggle for who it helps" width="100%">
+
+- **Check (free):** every Clothsy rule and photo-quality check, auto-fix and the catalog report. It runs in the browser and spends no try-on credits, so it costs very little to serve.
+- **Prove (paid, proposed):** real Clothsy try-ons on a sample of a store's catalog, with latency measured, as a report the store can share before launch.
+- **Bundle (licensed, proposed):** Clothsy offers the check as a step in its own store onboarding.
+
+Go-to-market starts inside Clothsy's own channel: stores adding Clothsy try-on to Shopify, WooCommerce or a custom site check their photos first, for free. The report shows which photos are READY before any shopper sees a try-on. As new products are added they get checked too, and stores with large or changing catalogs move to Prove. For Clothsy, the hoped-for gain is that more new stores get through onboarding and fewer rejected requests reach the try-on API.
 
 ## Credits
 
-The "measure, don't just generate" idea follows earlier try-on hackathon projects CASTING and
-ShadeSpan, which scored try-on output across skin tones. Preflight applies it one step earlier: to
-whether a product photo will work at all.
+The "measure, don't just generate" idea follows earlier try-on hackathon projects CASTING and ShadeSpan, which scored try-on output across skin tones. Preflight applies it one step earlier: to whether a product photo will work at all. Research notes: [docs/RESEARCH.md](docs/RESEARCH.md). Design notes: [docs/DESIGN.md](docs/DESIGN.md).
+
+---
 
 ## License
 
-MIT
+[MIT](LICENSE). Built for HackTheFashion Global'26, Try-On Commerce track.
