@@ -50,6 +50,22 @@ The API key stays on the server. The browser never sees it.
 - **Two items** is flagged as a warning, not a failure, because a colour-blocked garment looks the
   same to the check. The panel says so.
 
+## Business model and go-to-market
+
+This is a proposed plan. Preflight hasn't launched, has no paying stores and has no prices set.
+
+- **Check (free):** every Clothsy rule and photo-quality check, auto-fix and the catalog report. It
+  runs in the browser and spends no try-on credits, so it costs very little to serve.
+- **Prove (paid, proposed):** real Clothsy try-ons on a sample of a store's catalog, with latency
+  measured, as a report the store can share before launch.
+- **Bundle (licensed, proposed):** Clothsy offers the check as a step in its own store onboarding.
+
+Go-to-market starts inside Clothsy's own channel: stores adding Clothsy try-on to Shopify,
+WooCommerce or a custom site check their photos first, for free. The report shows which photos are
+READY before any shopper sees a try-on. As new products are added they get checked too, and stores
+with large or changing catalogs move to Prove. For Clothsy, the hoped-for gain is that more new
+stores get through onboarding and fewer rejected requests reach the try-on API.
+
 ## Demo photos
 
 All 16 demo product photos and the try-on model are AI-generated. They are not real products or
