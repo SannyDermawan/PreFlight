@@ -8,6 +8,7 @@ import { Inspect } from "@/components/Inspect";
 import { ProofSection } from "@/components/ProofSection";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Faq } from "@/components/Faq";
+import { BusinessModel } from "@/components/BusinessModel";
 import { Tilt } from "@/components/Tilt";
 
 export default function Home() {
@@ -24,6 +25,7 @@ export default function Home() {
         <HowItWorks />
         <ProofSection />
         <ProblemStrip />
+        <BusinessModel />
         <Faq />
       </main>
       <Footer />

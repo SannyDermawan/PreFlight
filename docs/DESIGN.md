@@ -57,7 +57,7 @@ own origin (no request to Google at runtime).
   toward the pointer, over a dial of rings and a layered navy aura (bloom, ring, slow light sweep), with a navy-tinted floor shadow; (01) one photo beside
   its ten checks as bordered rows; (02) catalog as bordered cards with number, score, verdict and Clothsy
   code tags, black Inspect bar on hover; (03) how it works as three tilted layers that pull apart; (04)
-  proof slider; (05) Clothsy codes as tiles; (06) FAQ grid beside a garment. Section titles are large mono
+  proof slider; (05) Clothsy codes as tiles; (06) business model: three plan cells, a go-to-market path and a For stores / For Clothsy toggle, framed as a proposed plan; (07) FAQ grid beside a garment. Section titles are large mono
   uppercase. The page shares the 16 px grid, fainter below the hero.
 - Hero 3D garment: public/demo/garment-01.glb, built headless in Blender (bpy 5.3) by
   scripts/garment3d.py from the front photo. The outline is traced from the photo and the body is padded

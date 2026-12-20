@@ -15,7 +15,7 @@ export function Faq() {
     <section id="faq" className="section faq-section" aria-labelledby="faq-title">
       <div className="wrap faq-grid">
         <div className="faq-left">
-          <span className="label">(06) Questions</span>
+          <span className="label">(07) Questions</span>
           <h2 id="faq-title" className="h2 display">Before<br />you ask.</h2>
           <div className="faq-pic" data-tilt>
             {/* eslint-disable-next-line @next/next/no-img-element */}
