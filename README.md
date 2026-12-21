@@ -40,8 +40,8 @@
 | Hackathon | HackTheFashion Global'26, Try-On Commerce track |
 | Live app | https://preflight-bice-seven.vercel.app |
 | Hosting | Vercel free tier, deployed from `main` |
-| Clothsy API | Live on the deployed site. Tested on 21 Dec 2026: 3 real try-ons, all succeeded, in 16.9 s, 29.5 s and 32.2 s ([results](#live-test-21-december-2026)) |
-| Replay try-ons | The 3 test try-ons, items 01, 05 and 07 (auto-fixed), replayed for free |
+| Clothsy API | Live on the deployed site. Tested on 21 Dec 2026: 4 real try-ons, all succeeded, in 16.9 to 32.2 s ([results](#live-test-21-december-2026)) |
+| Replay try-ons | Items 01, 05 and 07 (auto-fixed, the re-run), replayed for free |
 | Demo video | Coming at the end, once the project is ready |
 | License | [MIT](LICENSE) |
 
@@ -140,21 +140,24 @@ The quality checks without a code raise the risk of a rejected or poor try-on, b
 
 ### Live test, 21 December 2026
 
-Three try-ons run from the live site's **Live** button on the AI-generated demo model, one credit each. The credit balance went from 100 to 97.
+Try-ons run from the live site's **Live** button on the AI-generated demo model, one credit each. The credit balance went from 100 to 96: three first runs, then a re-run of item 07 after the auto-fix change below.
 
 | Item | Photo sent | Preflight verdict | Clothsy result | Latency | Try-on id |
 |---|---|---|---|---|---|
 | 01 Navy breton striped top | Original | READY 100/100 | Success | 32.2 s | `158e602f-860f-4aaa-b363-10a3f6343068` |
 | 05 Red floral midi dress | Original | READY 100/100 | Success | 16.9 s | `ddd3f725-e1e9-45ba-8c5b-cc687e93f11b` |
-| 07 Grey knit sweater | Auto-fixed (brightened ×4) | FIX 78/100 | Success | 29.5 s | `b88f014f-8a40-4caf-8651-9d351da600d0` |
+| 07 Grey knit sweater | Auto-fixed, first version (per-channel brightening) | FIX 78/100 | Success | 29.5 s | `b88f014f-8a40-4caf-8651-9d351da600d0` |
+| 07 Grey knit sweater, re-run | Auto-fixed, new version (lightness only, lamp tint reduced) | FIX 78/100 | Success | 18.4 s | `08962844-737b-497e-81ec-b502bdb26dd8` |
 
-Latency is measured in the browser from the request that uploads the photo and starts the try-on to the poll that returns the result; polls run every 2.5 s. Three samples give a median of 29.5 s, so treat them as a first look, not a benchmark.
+Latency is measured in the browser from the request that uploads the photo and starts the try-on to the poll that returns the result; polls run every 2.5 s. Four samples (16.9, 18.4, 29.5 and 32.2 s) are a first look, not a benchmark.
 
 What the results showed, from looking at them:
 
 - **05** matches the dress closely: print, colour, neckline, puff sleeves and length.
 - **01** kept the stripes and colours, but the long sleeves came out at three-quarter length.
-- **07** came out sage green rather than grey. The auto-fixed photo it was sent has a green-grey cast after brightening a very dark original, so the colour most likely comes from the photo, which is the kind of problem Preflight flags. The fixed photo still scored FIX, and the try-on succeeded anyway.
+- **07** first came out sage green rather than grey. Measuring the photo showed why: the dark original already carries a warm, yellow-green lamp tint (saturation 0.13), and brightening it made that tint visible. We changed auto-fix to raise lightness only and to pull a dark photo's average colour halfway toward neutral, capped at 10% per channel. The fixed photo's sweater went from saturation 0.11 to 0.04, and the re-run came back much greyer: saturation 0.13 before, 0.05 after, measured on the chest of each result. It still has a faint green-grey tint, so it is better, not perfect. Both runs show that Clothsy keeps the colour it is given, which is why the input photo matters. The fixed photo still scores FIX, because the bed behind it is not a plain background.
+
+<img src="docs/readme/sweater-fix-before-after.jpg" alt="Two try-ons of the same grey sweater: on the left, after the first auto-fix, it is sage green; on the right, after the new auto-fix, it is a light grey with a faint green tint" width="100%">
 
 ## What's exact and what's a heuristic
 
@@ -265,7 +268,7 @@ The 3D garment in the hero (`public/demo/garment-01.glb`) was built headless in 
 
 ## Limitations
 
-- **A small live test.** Three real try-ons have run, all on photos Preflight sent through. Whether Clothsy rejects BLOCKED photos with the predicted error codes hasn't been tested yet.
+- **A small live test.** Four real try-ons have run, all on photos Preflight sent through. Whether Clothsy rejects BLOCKED photos with the predicted error codes hasn't been tested yet.
 - **Heuristics, not a trained model.** The photo-quality checks are hand-tuned thresholds on 16 demo photos and code-drawn images. There is no measured accuracy figure.
 - **One photo at a time.** There is no product-feed or store import yet; photos are added by upload or URL.
 - **Live try-on caps are per server instance.** The count lives in memory, so it resets when Vercel starts a new instance.
@@ -281,7 +284,7 @@ Done:
 - The catalog report with CSV and JSON export.
 - The Live and Replay try-on flows with consent, Idempotency-Key, rate limits, caps and a credit floor.
 - The landing page with a 3D garment built in Blender.
-- A first live test against the Clothsy API: 3 try-ons, recorded for Replay.
+- A first live test against the Clothsy API: 4 try-ons, recorded for Replay, and an auto-fix colour fix found by one of them.
 
 Next:
 

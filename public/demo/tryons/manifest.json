@@ -1,5 +1,5 @@
 {
-  "note": "Real Clothsy try-ons run from the live site on 21 Dec 2026 (3 credits). Latency is measured in the browser from the start request to the result, to 0.1 s. Result images were saved from the browser at 950x1265 (Clothsy returned 1086x1448). Results are AI-generated previews.",
+  "note": "Real Clothsy try-ons run from the live site on 21 Dec 2026. Item 07 was re-run after the auto-fix colour change (4 credits in all). Latency is measured in the browser from the start request to the result, to 0.1 s. Result images were saved from the browser at 950x1265 (Clothsy returned 1086x1448). Results are AI-generated previews.",
   "entries": [
     {
       "itemId": "01",
@@ -30,9 +30,9 @@
       "resultSrc": "/demo/tryons/07-fixed.jpg",
       "errorCode": null,
       "message": null,
-      "latencyMs": 29500,
-      "recordedAt": "2026-12-21T13:36:00Z",
-      "tryonId": "b88f014f-8a40-4caf-8651-9d351da600d0"
+      "latencyMs": 18400,
+      "recordedAt": "2026-12-21T15:32:30Z",
+      "tryonId": "08962844-737b-497e-81ec-b502bdb26dd8"
     }
   ]
 }
