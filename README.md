@@ -5,6 +5,8 @@
   <p>
     <a href="https://preflight-bice-seven.vercel.app"><strong>Live app</strong></a>
     &nbsp;|&nbsp;
+    <a href="https://www.youtube.com/watch?v=vCSOrnoYRYo"><strong>Demo video</strong></a>
+    &nbsp;|&nbsp;
     <a href="#try-it-in-two-minutes"><strong>Try it</strong></a>
     &nbsp;|&nbsp;
     <a href="#how-it-works"><strong>How it works</strong></a>
@@ -27,6 +29,10 @@
   </p>
 </div>
 
+<a href="https://www.youtube.com/watch?v=vCSOrnoYRYo"><img src="docs/readme/video-thumbnail.jpg" alt="Watch the 2:06 Preflight demo video on YouTube: a 3D striped top beside the words Preflight, Which photos will fail try-on? Know before shoppers do" width="100%"></a>
+
+<p align="center"><a href="https://www.youtube.com/watch?v=vCSOrnoYRYo"><strong>▶ Watch the demo video (2:06)</strong></a>: the problem in 25 seconds, then the real app, including a live Clothsy try-on.</p>
+
 <img src="docs/readme/landing.jpg" alt="Preflight landing page: a 3D striped top inside a dial, with the photo's format, size, sharpness and framing read out beside it" width="100%">
 
 <img src="docs/readme/check-demo.gif" alt="Walkthrough of the check page: 16 demo photos are checked in the browser, item 08 opens with every check and its number, and Auto-fix shows what it can repair" width="100%">
@@ -40,10 +46,10 @@
 | Hackathon | HackTheFashion Global'26, Try-On Commerce track |
 | Live app | https://preflight-bice-seven.vercel.app |
 | Hosting | Vercel free tier, deployed from `main` |
-| Clothsy API | Live on the deployed site. Tested on 21 Dec 2026: 4 real try-ons, all succeeded, in 16.9 to 32.2 s ([results](#live-test-21-december-2026)) |
+| Clothsy API | Live on the deployed site. Tested on 21 Dec 2026: 5 real try-ons, all succeeded, in 16.9 to 37.6 s ([results](#live-test-21-december-2026)) |
 | Replay try-ons | Items 01, 05 and 07 (auto-fixed, the re-run), replayed for free |
 | Images | Every demo product photo and the try-on model are AI-generated: not a real store's photos and not a real person. Try-on results are AI-generated previews from Clothsy |
-| Demo video | Coming at the end, once the project is ready |
+| Demo video | [https://www.youtube.com/watch?v=vCSOrnoYRYo](https://www.youtube.com/watch?v=vCSOrnoYRYo), 2:06. The first 25 seconds explain the problem; the rest is the real app, recorded from the production build, plus one Live try-on on the deployed site |
 | License | [MIT](LICENSE) |
 
 ---
@@ -141,7 +147,7 @@ The quality checks without a code raise the risk of a rejected or poor try-on, b
 
 ### Live test, 21 December 2026
 
-Try-ons run from the live site's **Live** button on the AI-generated demo model, one credit each. The credit balance went from 100 to 96: three first runs, then a re-run of item 07 after the auto-fix change below.
+Try-ons run from the live site's **Live** button on the AI-generated demo model, one credit each. The credit balance went from 100 to 95: three first runs, a re-run of item 07 after the auto-fix change below, and one run recorded for the demo video.
 
 | Item | Photo sent | Preflight verdict | Clothsy result | Latency | Try-on id |
 |---|---|---|---|---|---|
@@ -149,14 +155,16 @@ Try-ons run from the live site's **Live** button on the AI-generated demo model,
 | 05 Red floral midi dress | Original | READY 100/100 | Success | 16.9 s | `ddd3f725-e1e9-45ba-8c5b-cc687e93f11b` |
 | 07 Grey knit sweater | Auto-fixed, first version (per-channel brightening) | FIX 78/100 | Success | 29.5 s | `b88f014f-8a40-4caf-8651-9d351da600d0` |
 | 07 Grey knit sweater, re-run | Auto-fixed, new version (lightness only, lamp tint reduced) | FIX 78/100 | Success | 18.4 s | `08962844-737b-497e-81ec-b502bdb26dd8` |
+| 07 Grey knit sweater, demo video | Auto-fixed, new version | FIX 78/100 | Success | 37.6 s | `8fb41804-28c9-42bb-b6c2-22f51127cd9f` |
 
-Latency is measured in the browser from the request that uploads the photo and starts the try-on to the poll that returns the result; polls run every 2.5 s. Four samples (16.9, 18.4, 29.5 and 32.2 s) are a first look, not a benchmark.
+Latency is measured in the browser from the request that uploads the photo and starts the try-on to the poll that returns the result; polls run every 2.5 s. Five samples (16.9, 18.4, 29.5, 32.2 and 37.6 s) are a first look, not a benchmark. The same photo took 18.4 s once and 37.6 s the next time, so latency varies a lot from run to run.
 
 What the results showed, from looking at them:
 
 - **05** matches the dress closely: print, colour, neckline, puff sleeves and length.
 - **01** kept the stripes and colours, but the long sleeves came out at three-quarter length.
 - **07** first came out sage green rather than grey. Measuring the photo showed why: the dark original already carries a warm, yellow-green lamp tint (saturation 0.13), and brightening it made that tint visible. We changed auto-fix to raise lightness only and to pull a dark photo's average colour halfway toward neutral, capped at 10% per channel. The fixed photo's sweater went from saturation 0.11 to 0.04, and the re-run came back much greyer: saturation 0.13 before, 0.05 after, measured on the chest of each result. It still has a faint green-grey tint, so it is better, not perfect. Both runs show that Clothsy keeps the colour it is given, which is why the input photo matters. The fixed photo still scores FIX, because the bed behind it is not a plain background.
+- **07, demo-video run:** the same fixed photo came out light grey again, and took 37.6 s.
 
 <img src="docs/readme/sweater-fix-before-after.jpg" alt="Two try-ons of the same grey sweater: on the left, after the first auto-fix, it is sage green; on the right, after the new auto-fix, it is a light grey with a faint green tint" width="100%">
 
@@ -285,7 +293,8 @@ Done:
 - The catalog report with CSV and JSON export.
 - The Live and Replay try-on flows with consent, Idempotency-Key, rate limits, caps and a credit floor.
 - The landing page with a 3D garment built in Blender.
-- A first live test against the Clothsy API: 4 try-ons, recorded for Replay, and an auto-fix colour fix found by one of them.
+- A first live test against the Clothsy API: 5 try-ons, three recorded for Replay, and an auto-fix colour fix found by one of them.
+- A 2:06 [demo video](https://www.youtube.com/watch?v=vCSOrnoYRYo), made with Remotion and three.js, voiced with the open-source Chatterbox model, with music synthesised in code.
 
 Next:
 

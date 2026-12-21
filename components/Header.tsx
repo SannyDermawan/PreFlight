@@ -24,7 +24,7 @@ export function Header({ current }: { current?: "home" | "check" | "report" }) {
 const FOOT: { h: string; links: { t: string; href: string }[] }[] = [
   { h: "Product", links: [{ t: "Check photos", href: "/check" }, { t: "Demo catalog", href: "/check?run=demo" }, { t: "Report", href: "/report" }, { t: "How it works", href: "/#how" }] },
   { h: "Clothsy rules", links: [{ t: "The nine error codes", href: "/#codes" }, { t: "Proof and latency", href: "/#proof" }, { t: "Business model", href: "/#model" }, { t: "Questions", href: "/#faq" }] },
-  { h: "Project", links: [{ t: "Source on GitHub", href: REPO_URL }, { t: "README for judges", href: `${REPO_URL}#readme` }, { t: "MIT licence", href: `${REPO_URL}/blob/main/LICENSE` }] },
+  { h: "Project", links: [{ t: "Demo video (2:06)", href: "https://www.youtube.com/watch?v=vCSOrnoYRYo" }, { t: "Source on GitHub", href: REPO_URL }, { t: "README for judges", href: `${REPO_URL}#readme` }, { t: "MIT licence", href: `${REPO_URL}/blob/main/LICENSE` }] },
 ];
 
 export function Footer() {

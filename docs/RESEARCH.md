@@ -19,7 +19,7 @@ Order of authority used in this project: hackathon Rules, then official Clothsy 
 | Judges | Overview: Aaditya Singhal, Founder & CEO, ClothsyAI. Rules: chosen by the Sponsor. | — |
 | Prizes | Overview: $2,500 / $2,000 / $500. Rules: $5,000 / $3,000 / $2,000. | Rules prevail. Not relevant to the build. |
 | Submission | Repo URL (public with a license, or private and shared), English description with features, track and value, screenshots, public 1–3 min video, testing access, one representative. | MIT, public repo, video under 3 min. |
-| Video | Explain how the Clothsy API was used, show the project running on its device, YouTube or Vimeo, no unlicensed trademarks or copyrighted music. Judges may not watch past 3 minutes. | 2:30 target. |
+| Video | Explain how the Clothsy API was used, show the project running on its device, YouTube or Vimeo, no unlicensed trademarks or copyrighted music. Judges may not watch past 3 minutes. | 2:30 target; the final video is 2:06: https://www.youtube.com/watch?v=vCSOrnoYRYo |
 | Testing access | Free to use for sponsor and judges until judging ends. Judges may judge from description, images and video alone. | Replay mode needs no key. |
 | People and images | Consent from every person shown, no minors, nothing deceptive, explicit or hateful. | Demo photos and the model are AI-generated, labelled as such; no real people. |
 | Tracks | Try-On Commerce, Styling & Wardrobe, Fashion for Everyone. | Try-On Commerce. |
