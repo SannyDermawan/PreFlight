@@ -19,7 +19,7 @@
     <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white">
     <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-    <img alt="Vitest 88 tests" src="https://img.shields.io/badge/Vitest_88_tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white">
+    <img alt="Vitest 92 tests" src="https://img.shields.io/badge/Vitest_92_tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white">
     <img alt="three.js" src="https://img.shields.io/badge/three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white">
     <img alt="Clothsy try-on API" src="https://img.shields.io/badge/Clothsy-try--on_API-2E488A?style=for-the-badge">
     <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white">
@@ -33,7 +33,7 @@
 
 | Live and free | Tested | Honest about what it knows |
 |---|---|---|
-| [The app](https://preflight-bice-seven.vercel.app) checks photos in the browser with no login, no key and no upload | 88 Vitest tests: format sniffing, size, every URL rule, auto-fix, the Live settings, and one test per demo photo that guards the verdict it should earn | API rules are checked exactly; photo quality is a heuristic, and the page and this README say which is which |
+| [The app](https://preflight-bice-seven.vercel.app) checks photos in the browser with no login, no key and no upload | 92 Vitest tests: format sniffing, size, every URL rule, auto-fix, the Live settings, and one test per demo photo that guards the verdict it should earn | API rules are checked exactly; photo quality is a heuristic, and the page and this README say which is which |
 
 | Project | |
 |---|---|
@@ -64,7 +64,7 @@ A store that adds virtual try-on finds out a product photo doesn't work the mome
 | Links the API can't fetch | URL mode fetches the address once on the server the way Clothsy would: HTTPS, default port, public address, HTTP 200, no redirect, 12 s |
 | Photos that may be rejected | Resolution, sharpness, exposure, plain background, framing, cropping, one item and the product title, each with its measured number |
 | Not knowing why | Every result names the number, the limit and the place on the photo, and the Clothsy error code where one applies |
-| Fixing it | Auto-fix converts to JPEG, resizes, compresses under 4 MB, lifts a dim photo and suggests a better title. Blur, clutter and crops get a reshoot instruction instead |
+| Fixing it | Auto-fix converts to JPEG, resizes, compresses under 4 MB, lifts a dim photo (lightness only, with a capped correction for a lamp tint, so colours stay put) and suggests a better title. Blur, clutter and crops get a reshoot instruction instead |
 | Proving it | A real Clothsy try-on puts the photo on a model and measures how long it took |
 | Seeing the whole catalog | `/report` sums up the catalog score and the top reasons, and exports CSV or JSON |
 
@@ -229,12 +229,12 @@ npm run capture -- --yes --max 3 01 05 07:fixed # runs it, writes public/demo/tr
 |---|---|---|
 | Check engine: format sniffing, size, URL rules, verdicts, titles, exposure edge cases | `npm test` | 51 passed |
 | Demo catalog: one test per demo photo guarding its expected verdict | `npm test` | 16 passed |
-| Auto-fix plan and exposure correction | `npm test` | 8 passed |
+| Auto-fix plan and exposure correction, including hue kept and colour cast reduced | `npm test` | 12 passed |
 | URL inspector: HTTPS, port, private addresses, redirects, status, timeout | `npm test` | 8 passed |
 | Live settings: on with the key alone, cap and credit floor | `npm test` | 5 passed |
 | Type check, lint and production build | `npx tsc --noEmit`, `npm run lint`, `npm run build` | clean |
 
-All 88 run with `npm test` (Vitest). There are no automated browser tests yet; the pages were checked by hand and with scripted screenshots at desktop and 390 px phone widths.
+All 92 run with `npm test` (Vitest). There are no automated browser tests yet; the pages were checked by hand and with scripted screenshots at desktop and 390 px phone widths.
 
 ## Repository structure
 
@@ -276,7 +276,7 @@ The 3D garment in the hero (`public/demo/garment-01.glb`) was built headless in 
 Done:
 
 - The check engine with exact API rules and photo-quality heuristics, each with its number and place on the photo.
-- Auto-fix for format, size, dimensions, exposure and titles, with reshoot instructions for the rest.
+- Auto-fix for format, size, dimensions, exposure and titles, with reshoot instructions for the rest. Exposure changes lightness only, so hue and saturation stay put.
 - URL mode that fetches an image once the way Clothsy will.
 - The catalog report with CSV and JSON export.
 - The Live and Replay try-on flows with consent, Idempotency-Key, rate limits, caps and a credit floor.

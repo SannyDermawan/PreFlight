@@ -32,24 +32,62 @@ export function planFix(report: PhotoReport, currentTitle: string | null): FixPl
   return { actions: order.filter((a) => actions.has(a)), reshoot, title };
 }
 
+/** Rec. 601 luma, the lightness that exposure correction changes. */
+const luma = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+
+/**
+ * Scales a pixel so its luma becomes `target`, keeping the ratios between R, G and B, so hue and
+ * saturation stay the same. When the brightest channel would clip, the scale stops there instead.
+ */
+function setLuma(d: Uint8ClampedArray, i: number, target: number) {
+  const r = d[i], g = d[i + 1], b = d[i + 2];
+  const y = luma(r, g, b);
+  if (y < 0.5) { d[i] = d[i + 1] = d[i + 2] = Math.round(target); return; }
+  const k = Math.min(target / y, 255 / Math.max(r, g, b, 1));
+  d[i] = Math.round(r * k); d[i + 1] = Math.round(g * k); d[i + 2] = Math.round(b * k);
+}
+
+/**
+ * Per-channel gains that pull the photo's average colour halfway toward neutral grey, each kept
+ * within ±10%. A dim photo is usually lit by a warm or green-tinted lamp; brightening it as it is
+ * makes that tint obvious, so a grey sweater comes out olive. Half strength and the ±10% cap keep
+ * a genuinely coloured garment from being turned grey.
+ */
+export function castGains(d: Uint8ClampedArray): [number, number, number] {
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 16) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  if (!n) return [1, 1, 1];
+  const mean = (r + g + b) / 3;
+  if (mean < 1) return [1, 1, 1];
+  const gain = (c: number) => Math.min(1.1, Math.max(0.9, Math.sqrt(mean / Math.max(1, c))));
+  return [gain(r), gain(g), gain(b)];
+}
+
 /**
  * Light, global exposure correction in place on RGBA data. Pure, so it is unit-tested.
- * Underexposed: gain so the brightest 1% lands near 235, plus a small gamma lift.
- * Washed out: gamma 1.6 brings the shadows back. Returns what it did, or null.
+ * Only lightness changes: every pixel is scaled as a whole, so hue and saturation stay put.
+ * Underexposed: the colour cast is reduced first (see castGains), then lightness is lifted so the
+ * brightest 1% lands near 235, with a small gamma lift. Washed out: gamma 1.6 on lightness brings
+ * the shadows back. Returns what it did, or null.
  */
 export function correctExposure(d: Uint8ClampedArray, m: { p99: number; garmentP05: number }): string | null {
   if (m.p99 < 200) {
     const gain = Math.min(4, 235 / Math.max(1, m.p99));
-    const lut = new Uint8ClampedArray(256);
-    for (let v = 0; v < 256; v++) lut[v] = Math.round(255 * Math.pow(Math.min(1, (v * gain) / 255), 0.9));
-    for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
-    return `Brightened ×${gain.toFixed(2)}`;
+    const [gr, gg, gb] = castGains(d);
+    const cast = Math.max(Math.abs(gr - 1), Math.abs(gg - 1), Math.abs(gb - 1)) > 0.01;
+    for (let i = 0; i < d.length; i += 4) {
+      if (cast) { d[i] = d[i] * gr; d[i + 1] = d[i + 1] * gg; d[i + 2] = d[i + 2] * gb; }
+      const y = luma(d[i], d[i + 1], d[i + 2]);
+      setLuma(d, i, 255 * Math.pow(Math.min(1, (y * gain) / 255), 0.9));
+    }
+    return `Brightened ×${gain.toFixed(2)}${cast ? ", colour cast reduced" : ""}, hue kept`;
   }
   if (m.garmentP05 > 200) {
-    const lut = new Uint8ClampedArray(256);
-    for (let v = 0; v < 256; v++) lut[v] = Math.round(255 * Math.pow(v / 255, 1.6));
-    for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
-    return "Restored shadows (gamma 1.6)";
+    for (let i = 0; i < d.length; i += 4) {
+      const y = luma(d[i], d[i + 1], d[i + 2]);
+      setLuma(d, i, 255 * Math.pow(y / 255, 1.6));
+    }
+    return "Restored shadows (gamma 1.6), hue kept";
   }
   return null;
 }

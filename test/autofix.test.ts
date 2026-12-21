@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import path from "node:path";
-import { correctExposure } from "@/lib/client/autofix";
+import { castGains, correctExposure } from "@/lib/client/autofix";
 import { emulateFix } from "@/lib/node/photo";
 
 const demo = (f: string) => path.join(__dirname, "..", "public", "demo", "catalog", f);
@@ -59,5 +59,51 @@ describe("correctExposure", () => {
     correctExposure(d, { p99: 255, garmentP05: 225 });
     expect(d[0]).toBeLessThan(230);
     expect(d[3]).toBe(128);
+  });
+
+  const hueSat = (r: number, g: number, b: number) => {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), c = max - min;
+    let h = 0;
+    if (c) h = max === r ? ((g - b) / c) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4;
+    return { hue: (h * 60 + 360) % 360, sat: max ? c / max : 0 };
+  };
+  /** A dark photo: a neutral grey backdrop with a coloured garment patch in the middle. */
+  const darkPhoto = (garment: [number, number, number], backdrop: [number, number, number]) => {
+    const d = new Uint8ClampedArray(100 * 4);
+    for (let p = 0; p < 100; p++) d.set([...(p >= 40 && p < 60 ? garment : backdrop), 255], p * 4);
+    return d;
+  };
+
+  it("brightens a dark photo and keeps each colour's hue and saturation", () => {
+    const d = darkPhoto([40, 20, 10], [30, 30, 30]);
+    const before = hueSat(40, 20, 10);
+    correctExposure(d, { p99: 50, garmentP05: 10 });
+    const at = 50 * 4;
+    expect(d[at]).toBeGreaterThan(100);
+    const after = hueSat(d[at], d[at + 1], d[at + 2]);
+    expect(Math.abs(after.hue - before.hue)).toBeLessThan(3);
+    expect(Math.abs(after.sat - before.sat)).toBeLessThan(0.05);
+    expect(d[at + 3]).toBe(255);
+  });
+
+  it("never clips one channel on its own, so a bright red stays red", () => {
+    const d = darkPhoto([90, 12, 12], [40, 40, 40]);
+    correctExposure(d, { p99: 90, garmentP05: 10 });
+    const at = 50 * 4;
+    expect(hueSat(d[at], d[at + 1], d[at + 2]).hue).toBeLessThan(3);
+  });
+
+  it("reduces a warm lamp cast on a grey garment instead of making it obvious", () => {
+    // The sweater case: grey garment and backdrop, both tinted yellow-green by the light.
+    const d = darkPhoto([38, 38, 33], [50, 45, 37]);
+    const before = hueSat(38, 38, 33).sat;
+    expect(correctExposure(d, { p99: 57, garmentP05: 23 })).toMatch(/colour cast reduced/);
+    const at = 50 * 4;
+    expect(hueSat(d[at], d[at + 1], d[at + 2]).sat).toBeLessThan(before);
+  });
+
+  it("caps the cast correction at ±10% per channel", () => {
+    const g = castGains(darkPhoto([60, 10, 10], [60, 10, 10]));
+    for (const x of g) { expect(x).toBeGreaterThanOrEqual(0.9); expect(x).toBeLessThanOrEqual(1.1); }
   });
 });
