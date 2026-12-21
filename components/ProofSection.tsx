@@ -46,7 +46,7 @@ export function ProofSection() {
           <span className="label">(04) Proof</span>
           <h2 id="proof-title" className="h2 display">Don’t take the score’s word for it.</h2>
           <p className="look-sub">{pair || single
-            ? "A real Clothsy try-on, recorded with our capture script. Replay costs nothing."
+            ? "A real Clothsy try-on, recorded from the live site. Replay costs nothing."
             : "No try-ons recorded yet, so this is one photo before and after auto-fix, checked again."}</p>
         </div>
         <div ref={ref} className="proof">
@@ -75,7 +75,7 @@ export function ProofSection() {
               <dt>Try-on latency p90</dt><dd>{fmtMs(percentile(lat, 90))}</dd>
               <dt>Recorded try-ons</dt><dd>{recorded.length}</dd>
             </dl>
-            <p className="muted" style={{ fontSize: 13, lineHeight: "18px" }}>Latency is measured from the request that starts the try-on to the poll that returns the result.</p>
+            <p className="muted" style={{ fontSize: 13, lineHeight: "18px" }}>Latency is measured in the browser, from the request that uploads the photo and starts the try-on to the poll that returns the result. Polls run every 2.5 s, so each figure can be up to 2.5 s late.</p>
             <Link className="btn dark-btn" href={`/check?item=${item.id}`}>Open item {item.id} <span className="arrow" aria-hidden>→</span></Link>
           </div>
         </div>

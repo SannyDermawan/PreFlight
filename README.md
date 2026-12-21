@@ -40,8 +40,8 @@
 | Hackathon | HackTheFashion Global'26, Try-On Commerce track |
 | Live app | https://preflight-bice-seven.vercel.app |
 | Hosting | Vercel free tier, deployed from `main` |
-| Clothsy API | Integration built from Clothsy's documentation and its `clothsy-ai` SDK. **Not yet verified against the live API**: the API key hasn't arrived, so no real try-on has run yet |
-| Replay try-ons | None recorded yet. They come from the first 3-credit test once the key is set |
+| Clothsy API | Live on the deployed site. Tested on 21 Dec 2026: 3 real try-ons, all succeeded, in 16.9 s, 29.5 s and 32.2 s ([results](#live-test-21-december-2026)) |
+| Replay try-ons | The 3 test try-ons, items 01, 05 and 07 (auto-fixed), replayed for free |
 | Demo video | Coming at the end, once the project is ready |
 | License | [MIT](LICENSE) |
 
@@ -65,7 +65,7 @@ A store that adds virtual try-on finds out a product photo doesn't work the mome
 | Photos that may be rejected | Resolution, sharpness, exposure, plain background, framing, cropping, one item and the product title, each with its measured number |
 | Not knowing why | Every result names the number, the limit and the place on the photo, and the Clothsy error code where one applies |
 | Fixing it | Auto-fix converts to JPEG, resizes, compresses under 4 MB, lifts a dim photo and suggests a better title. Blur, clutter and crops get a reshoot instruction instead |
-| Proving it | A real Clothsy try-on puts the photo on a model and measures how long it took (not yet run, see above) |
+| Proving it | A real Clothsy try-on puts the photo on a model and measures how long it took |
 | Seeing the whole catalog | `/report` sums up the catalog score and the top reasons, and exports CSV or JSON |
 
 ## Why Preflight
@@ -90,7 +90,7 @@ Preflight was built from scratch for HackTheFashion Global'26, starting 18 Decem
 4. Open **Your photos** and drop in your own product photo, or paste an image URL. No login, no key.
 5. Open **/report** for the catalog score, the top reasons and the CSV or JSON export.
 
-**Replay** shows recorded Clothsy try-ons for free, once they are recorded. **Live** sends a photo to Clothsy for real. It spends a credit, so it needs a consent tick, allows 3 try-ons per visitor every 10 minutes, and pauses before the credits run low, pointing you to Replay instead.
+**Replay** shows recorded Clothsy try-ons for free: open item 01, 05 or 07. **Live** sends a photo to Clothsy for real. It spends a credit, so it needs a consent tick, allows 3 try-ons per visitor every 10 minutes, and pauses before the credits run low, pointing you to Replay instead.
 
 ## How it works
 
@@ -127,7 +127,7 @@ The quality checks without a code raise the risk of a rejected or poor try-on, b
 
 ## How Preflight uses Clothsy
 
-> **Status:** built from Clothsy's documentation and the `clothsy-ai` SDK. Not yet verified against the live API, because the API key hasn't arrived. This section will be updated after the first 3-credit test.
+> **Status:** built with the `clothsy-ai` SDK and checked against the live API on 21 Dec 2026: the key, `GET /account`, image upload, `POST /tryons` and polling all worked on the deployed site. The error codes in the table below still come from Clothsy's documentation; the test didn't send a BLOCKED photo, to save credits.
 
 | Where | Clothsy API | What for |
 |---|---|---|
@@ -136,7 +136,25 @@ The quality checks without a code raise the risk of a rejected or poor try-on, b
 | Each failed check | The documented error codes (`UNSUPPORTED_IMAGE`, `IMAGE_TOO_LARGE`, `INVALID_IMAGE_URL`, `IMAGE_DOWNLOAD_FAILED`, `GARMENT_REJECTED`) | Names the error a photo would most likely cause |
 | Live try-on (`/api/tryon`) | `POST /images`, `POST /tryons` with consent and an Idempotency-Key, `GET /tryons/{id}` | Proves the photo on the AI-generated demo model and measures latency |
 | Credit guard (`/api/credits`) | `GET /account` | Stops Live before credits drop below a reserve |
-| Replay (`scripts/capture-demo.ts`) | Same calls as Live | Records try-ons once, so judges can see them without spending credits |
+| Replay (`public/demo/tryons/`) | Same calls as Live | Recorded try-ons, so judges can see them without spending credits. `scripts/capture-demo.ts` can record more from a machine with the key |
+
+### Live test, 21 December 2026
+
+Three try-ons run from the live site's **Live** button on the AI-generated demo model, one credit each. The credit balance went from 100 to 97.
+
+| Item | Photo sent | Preflight verdict | Clothsy result | Latency | Try-on id |
+|---|---|---|---|---|---|
+| 01 Navy breton striped top | Original | READY 100/100 | Success | 32.2 s | `158e602f-860f-4aaa-b363-10a3f6343068` |
+| 05 Red floral midi dress | Original | READY 100/100 | Success | 16.9 s | `ddd3f725-e1e9-45ba-8c5b-cc687e93f11b` |
+| 07 Grey knit sweater | Auto-fixed (brightened ×4) | FIX 78/100 | Success | 29.5 s | `b88f014f-8a40-4caf-8651-9d351da600d0` |
+
+Latency is measured in the browser from the request that uploads the photo and starts the try-on to the poll that returns the result; polls run every 2.5 s. Three samples give a median of 29.5 s, so treat them as a first look, not a benchmark.
+
+What the results showed, from looking at them:
+
+- **05** matches the dress closely: print, colour, neckline, puff sleeves and length.
+- **01** kept the stripes and colours, but the long sleeves came out at three-quarter length.
+- **07** came out sage green rather than grey. The auto-fixed photo it was sent has a green-grey cast after brightening a very dark original, so the colour most likely comes from the photo, which is the kind of problem Preflight flags. The fixed photo still scored FIX, and the try-on succeeded anyway.
 
 ## What's exact and what's a heuristic
 
@@ -163,7 +181,7 @@ The quality checks without a code raise the risk of a rejected or poor try-on, b
 │ Vercel server routes                      │        │ Clothsy try-on API       │
 │  /api/check-url  fetch once, check rules  │        │  /images  /tryons        │
 │  /api/tryon      consent, limits, floor ──┼──────▶ │  /tryons/{id}  /account  │
-│  /api/tryon/[id] poll the result          │  key   │  (not yet verified live) │
+│  /api/tryon/[id] poll the result          │  key   │  (tested 21 Dec 2026)    │
 │  /api/credits    credit reserve           │ server └──────────────────────────┘
 └───────────────────────────────────────────┘  only
 ```
@@ -247,7 +265,7 @@ The 3D garment in the hero (`public/demo/garment-01.glb`) was built headless in 
 
 ## Limitations
 
-- **Clothsy integration not yet verified.** The try-on, polling and credit calls follow Clothsy's documentation, but no real try-on has run yet because the API key hasn't arrived. Replay has no recordings yet.
+- **A small live test.** Three real try-ons have run, all on photos Preflight sent through. Whether Clothsy rejects BLOCKED photos with the predicted error codes hasn't been tested yet.
 - **Heuristics, not a trained model.** The photo-quality checks are hand-tuned thresholds on 16 demo photos and code-drawn images. There is no measured accuracy figure.
 - **One photo at a time.** There is no product-feed or store import yet; photos are added by upload or URL.
 - **Live try-on caps are per server instance.** The count lives in memory, so it resets when Vercel starts a new instance.
@@ -263,10 +281,11 @@ Done:
 - The catalog report with CSV and JSON export.
 - The Live and Replay try-on flows with consent, Idempotency-Key, rate limits, caps and a credit floor.
 - The landing page with a 3D garment built in Blender.
+- A first live test against the Clothsy API: 3 try-ons, recorded for Replay.
 
 Next:
 
-- Run the first 3-credit Clothsy test, record Replay try-ons, and update this README with what Clothsy confirmed.
+- Send a few BLOCKED and FIX photos to Clothsy to see which predicted errors it confirms.
 - Check a whole catalog from a product feed instead of one photo at a time.
 - Use recorded try-on outcomes to tune the heuristic thresholds against real results.
 

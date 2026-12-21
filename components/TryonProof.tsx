@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { percentile, recorded, type CatalogItem } from "@/lib/catalog";
+import { recorded, type CatalogItem } from "@/lib/catalog";
 import { ProofSlider } from "./ProofSlider";
 
 const POLL_MS = 2500;
@@ -72,7 +72,7 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
 
   const busy = live.phase === "starting" || live.phase === "polling";
   const ok = replays.filter((r) => r.status === "success" && r.resultSrc);
-  const p50 = percentile(recorded.filter((r) => r.status === "success").map((r) => r.latencyMs), 50);
+  const withReplay = [...new Set(recorded.filter((r) => r.status === "success").map((r) => r.itemId))];
 
   return (
     <div style={{ display: "grid", gap: 12 }}>
@@ -90,7 +90,7 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
               <span className="label">Latency {(r.latencyMs / 1000).toFixed(1)} s · recorded {r.recordedAt.slice(0, 10)}</span>
             </div>
           )) : (
-            <p className="notice">No recorded try-on for this item yet{p50 !== null ? "" : ", and none for the catalog"}. Recordings are made with the capture script and replayed here at no cost.</p>
+            <p className="notice">No recorded try-on for this item yet.{withReplay.length ? ` Items ${withReplay.join(", ")} have one, replayed at no cost.` : " Recordings are replayed here at no cost."}</p>
           )}
           {replays.filter((r) => r.status === "failed").map((r) => (
             <p key={r.tryonId} className="notice warn">Recorded failure: {r.errorCode ?? "failed"}{r.message ? ` · ${r.message}` : ""}</p>

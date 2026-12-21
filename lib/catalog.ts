@@ -25,7 +25,7 @@ export interface RecordedTryon {
   resultSrc: string | null;
   errorCode: string | null;
   message: string | null;
-  /** Milliseconds from POST /tryons to the poll that returned success or failed. */
+  /** Milliseconds from the start request (upload and POST /tryons) to the poll that returned success or failed. */
   latencyMs: number;
   recordedAt: string;
   tryonId: string;
