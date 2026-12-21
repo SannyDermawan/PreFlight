@@ -22,13 +22,16 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
   const replays = item ? recorded.filter((r) => r.itemId === item.id) : [];
   const [mode, setMode] = useState<"replay" | "live">(replays.length ? "replay" : "live");
   const [configured, setConfigured] = useState<boolean | null>(null);
-  const [passcode, setPasscode] = useState("");
+  const [paused, setPaused] = useState(false);
   const [consent, setConsent] = useState(false);
   const [live, setLive] = useState<Live>({ phase: "idle" });
   const stop = useRef(false);
 
   useEffect(() => {
-    fetch("/api/credits").then((r) => r.json()).then((d) => setConfigured(d.configured !== false)).catch(() => setConfigured(false));
+    fetch("/api/credits").then((r) => r.json()).then((d) => {
+      setConfigured(d.configured !== false);
+      setPaused(d.configured !== false && d.available === false);
+    }).catch(() => setConfigured(false));
     return () => { stop.current = true; };
   }, []);
 
@@ -38,7 +41,6 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
     setLive({ phase: "starting" });
     const form = new FormData();
     form.set("garment", garment, "garment");
-    form.set("passcode", passcode);
     form.set("consent", consent ? "true" : "false");
     form.set("idempotencyKey", newKey()); // one key per click
     form.set("title", title);
@@ -46,14 +48,18 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
     try {
       const res = await fetch("/api/tryon", { method: "POST", body: form });
       const data = await res.json();
-      if (!res.ok) { setLive({ phase: "failed", message: data.error ?? `Failed (${res.status})`, code: data.code }); return; }
+      if (!res.ok) {
+        if (data.code === "CREDIT_FLOOR" || data.code === "CAP_REACHED") setPaused(true);
+        setLive({ phase: "failed", message: data.error ?? `Failed (${res.status})`, code: data.code });
+        return;
+      }
       const id: string = data.id;
       while (!stop.current) {
         const elapsed = performance.now() - t0;
         if (elapsed > GIVE_UP_MS) { setLive({ phase: "failed", message: "Stopped waiting after 3 minutes. The try-on may still finish on Clothsy’s side." }); return; }
         setLive({ phase: "polling", id, startedAt: t0, elapsed });
         await new Promise((r) => setTimeout(r, POLL_MS));
-        const p = await fetch(`/api/tryon/${encodeURIComponent(id)}`, { headers: { "x-demo-passcode": passcode } });
+        const p = await fetch(`/api/tryon/${encodeURIComponent(id)}`);
         const d = await p.json();
         if (!p.ok && p.status !== 429) { setLive({ phase: "failed", message: d.error ?? `Poll failed (${p.status})`, code: d.code }); return; }
         if (d.status === "success" && d.resultUrl) { setLive({ phase: "success", resultUrl: d.resultUrl, latencyMs: performance.now() - t0 }); return; }
@@ -97,18 +103,21 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
             <p className="label">Checking whether Live is set up…</p>
           ) : configured === false ? (
             <p className="notice">Live try-on isn’t set up on this deployment.{replays.length ? " Replay works without it." : ""}</p>
+          ) : paused ? (
+            <div style={{ display: "grid", gap: 8 }}>
+              <p className="notice">Live try-on is paused to keep the remaining Clothsy credits in reserve. Replay shows real recorded try-ons for free.</p>
+              <button type="button" className="btn" onClick={() => setMode("replay")}>See Replay</button>
+            </div>
           ) : !garment ? (
             <p className="notice">This photo can’t be sent as it is. Run Auto-fix first.</p>
           ) : (
             <>
-              <p className="muted" style={{ fontSize: 13, lineHeight: "18px" }}>Sends {garmentLabel} to Clothsy and dresses the demo model in it. One try-on spends one credit, so it needs the demo passcode.</p>
-              <label className="sr-only" htmlFor="passcode">Demo passcode</label>
-              <input id="passcode" className="input" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} disabled={busy} />
+              <p className="muted" style={{ fontSize: 13, lineHeight: "18px" }}>Sends {garmentLabel} to Clothsy and dresses the demo model in it. One try-on spends one Clothsy credit, so Live is limited to 3 per visitor every 10 minutes and pauses before the credits run low.</p>
               <label className="check-box">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} disabled={busy} />
                 <span>I confirm I’m allowed to use this garment photo. The model is our AI-generated demo adult, not a real person.</span>
               </label>
-              <button type="button" className="btn dark-btn" disabled={busy || !consent || !passcode} onClick={start}>
+              <button type="button" className="btn dark-btn" disabled={busy || !consent} onClick={start}>
                 {busy ? "Running…" : "Run a live try-on (1 credit)"}
               </button>
             </>

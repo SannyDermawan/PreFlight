@@ -103,7 +103,7 @@ Optional, ≤ 120 chars; docs say it improves fit and placement. Preflight check
 - `new Clothsy({ apiKey, baseUrl, timeoutMs = 60000, maxRetries = 2, fetch, dangerouslyAllowBrowser })`.
 - `images.upload(data, { filename, contentType })`, `tryons.create(params)`, `tryons.retrieve(id)`, `tryons.waitFor(id, opts)`, `tryons.run(params, opts)`, `account.credits()` (returns a number; drops `scope`, so `/api/credits` calls `GET /account` directly).
 - Retries network errors and 429/500/502/503 with 1 s / 2 s / 4 s backoff and `Retry-After`, reusing the idempotency key.
-- We use `images.upload`, `tryons.create` (with our own key per click) and `tryons.retrieve`. We do not use `createTryOnRoute` because Preflight needs a passcode, a hard cap and the garment chosen from our own catalog or a fixed upload.
+- We use `images.upload`, `tryons.create` (with our own key per click) and `tryons.retrieve`. We do not use `createTryOnRoute` because Preflight needs its own rate limit, a hard cap, a credit floor and the garment chosen from our own catalog or a fixed upload.
 
 ## 4. Competitors (Devpost search "clothsy", 48 projects, 18 Dec 2026)
 

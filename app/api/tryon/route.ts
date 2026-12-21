@@ -1,5 +1,5 @@
 import { API_RULES, sniffFormat } from "@/lib/checks";
-import { account, client, countStart, errorJson, IDEMPOTENCY_RE, liveConfig, liveStarts, passcodeOk } from "@/lib/server/live";
+import { account, client, countStart, errorJson, IDEMPOTENCY_RE, liveConfig, liveStarts } from "@/lib/server/live";
 import { allow, clientIp } from "@/lib/server/rate-limit";
 
 export const maxDuration = 60;
@@ -22,9 +22,6 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ error: "Send multipart form data." }, { status: 400 });
   }
-  if (!passcodeOk(String(form.get("passcode") ?? ""))) {
-    return Response.json({ error: "Wrong or missing passcode.", code: "PASSCODE" }, { status: 401 });
-  }
   if (form.get("consent") !== "true") {
     return Response.json({ error: "Tick the consent box first.", code: "CONSENT_REQUIRED" }, { status: 403 });
   }
@@ -46,7 +43,7 @@ export async function POST(req: Request) {
   try {
     const a = await account();
     if (a.credits <= cfg.floor) {
-      return Response.json({ error: "Live try-on is paused to keep credits in reserve. Replay still works.", code: "CREDIT_FLOOR" }, { status: 429 });
+      return Response.json({ error: "Live try-on is paused to keep the remaining credits in reserve. Replay shows recorded try-ons for free.", code: "CREDIT_FLOOR" }, { status: 429 });
     }
     const c = client();
     const personUrl = new URL("/demo/person.jpg", req.url);

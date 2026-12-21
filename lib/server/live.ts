@@ -1,11 +1,10 @@
 import "server-only";
-import { timingSafeEqual, createHash } from "node:crypto";
 import { Clothsy, ClothsyError } from "clothsy-ai";
 
 /**
  * Guards for Live try-on. Every Live call spends one Clothsy credit, so it needs:
  *  - CLOTHSY_API_KEY set on the server (never sent to the browser),
- *  - the DEMO_PASSCODE the judge was given,
+ *  - a consent tick and a fresh Idempotency-Key per click, and the per-visitor rate limit,
  *  - room under LIVE_TRYON_CAP (try-ons started by this server instance),
  *  - credits above LIVE_CREDIT_FLOOR (checked with GET /account before each start).
  */
@@ -14,25 +13,14 @@ export const BASE_URL = "https://api.clothsyai.fabricvton.com/api/v1";
 
 export function liveConfig() {
   const key = process.env.CLOTHSY_API_KEY?.trim();
-  const passcode = process.env.DEMO_PASSCODE?.trim();
   const cap = Number.parseInt(process.env.LIVE_TRYON_CAP ?? "", 10);
   const floor = Number.parseInt(process.env.LIVE_CREDIT_FLOOR ?? "", 10);
   return {
-    configured: Boolean(key && passcode),
+    configured: Boolean(key),
     key,
-    passcode,
     cap: Number.isFinite(cap) && cap >= 0 ? cap : 0,
     floor: Number.isFinite(floor) && floor >= 0 ? floor : 30,
   };
-}
-
-/** Constant-time passcode comparison (hash both sides so lengths match). */
-export function passcodeOk(given: string | null | undefined): boolean {
-  const { passcode } = liveConfig();
-  if (!passcode || !given) return false;
-  const a = createHash("sha256").update(given).digest();
-  const b = createHash("sha256").update(passcode).digest();
-  return timingSafeEqual(a, b);
 }
 
 // Starts counted per server instance. On Vercel an instance can be recycled, so the credit floor

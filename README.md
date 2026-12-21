@@ -19,7 +19,7 @@
     <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white">
     <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-    <img alt="Vitest 83 tests" src="https://img.shields.io/badge/Vitest_83_tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white">
+    <img alt="Vitest 88 tests" src="https://img.shields.io/badge/Vitest_88_tests-6E9F18?style=for-the-badge&logo=vitest&logoColor=white">
     <img alt="three.js" src="https://img.shields.io/badge/three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white">
     <img alt="Clothsy try-on API" src="https://img.shields.io/badge/Clothsy-try--on_API-2E488A?style=for-the-badge">
     <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white">
@@ -33,7 +33,7 @@
 
 | Live and free | Tested | Honest about what it knows |
 |---|---|---|
-| [The app](https://preflight-bice-seven.vercel.app) checks photos in the browser with no login, no key and no upload | 83 Vitest tests: format sniffing, size, every URL rule, auto-fix, and one test per demo photo that guards the verdict it should earn | API rules are checked exactly; photo quality is a heuristic, and the page and this README say which is which |
+| [The app](https://preflight-bice-seven.vercel.app) checks photos in the browser with no login, no key and no upload | 88 Vitest tests: format sniffing, size, every URL rule, auto-fix, the Live settings, and one test per demo photo that guards the verdict it should earn | API rules are checked exactly; photo quality is a heuristic, and the page and this README say which is which |
 
 | Project | |
 |---|---|
@@ -90,7 +90,7 @@ Preflight was built from scratch for HackTheFashion Global'26, starting 18 Decem
 4. Open **Your photos** and drop in your own product photo, or paste an image URL. No login, no key.
 5. Open **/report** for the catalog score, the top reasons and the CSV or JSON export.
 
-**Replay** shows recorded Clothsy try-ons for free, once they are recorded. **Live** sends a photo to Clothsy for real; it spends a credit, so it needs the demo passcode and a consent tick.
+**Replay** shows recorded Clothsy try-ons for free, once they are recorded. **Live** sends a photo to Clothsy for real. It spends a credit, so it needs a consent tick, allows 3 try-ons per visitor every 10 minutes, and pauses before the credits run low, pointing you to Replay instead.
 
 ## How it works
 
@@ -162,7 +162,7 @@ The quality checks without a code raise the risk of a rejected or poor try-on, b
 ┌───────────────────────────────────────────┐        ┌──────────────────────────┐
 │ Vercel server routes                      │        │ Clothsy try-on API       │
 │  /api/check-url  fetch once, check rules  │        │  /images  /tryons        │
-│  /api/tryon      passcode, consent, cap ──┼──────▶ │  /tryons/{id}  /account  │
+│  /api/tryon      consent, limits, floor ──┼──────▶ │  /tryons/{id}  /account  │
 │  /api/tryon/[id] poll the result          │  key   │  (not yet verified live) │
 │  /api/credits    credit reserve           │ server └──────────────────────────┘
 └───────────────────────────────────────────┘  only
@@ -175,7 +175,7 @@ No database, no login and no paid AI services. The demo catalog and any recorded
 - **Your photos stay in your browser.** Uploaded photos are decoded and checked on a canvas and are not sent to our server.
 - **URL mode fetches once.** The server downloads the address once, refuses private addresses, follows no redirect, and sends the file back to your browser.
 - **The Clothsy key never reaches the browser.** It lives only in server environment variables.
-- **Live try-on is guarded.** A demo passcode, a consent tick, a fresh Idempotency-Key per click, a limit of 3 starts per visitor per 10 minutes, a total cap per server instance and a credit reserve.
+- **Live try-on is guarded without a passcode.** A consent tick, a fresh Idempotency-Key per click, a limit of 3 starts per visitor per 10 minutes, a total cap per server instance, and a credit floor: once the balance reaches it, Live pauses and the page points to Replay.
 - **Rate limits on every server route.** URL checks and credit reads 20 a minute per visitor, result polling 30 a minute.
 - **AI-generated images only.** Every demo photo and the try-on model are AI-generated, so the demo shows no real person and borrows no one's product shots.
 
@@ -194,8 +194,7 @@ Live try-on is optional. To turn it on, set these in `.env.local` (never committ
 
 | Variable | Meaning |
 |---|---|
-| `CLOTHSY_API_KEY` | Your Clothsy key |
-| `DEMO_PASSCODE` | Passcode a visitor must type to run Live |
+| `CLOTHSY_API_KEY` | Your Clothsy key. Live turns on when it is set |
 | `LIVE_TRYON_CAP` | Max Live try-ons per server instance (default 0, so Live stays off until you set it) |
 | `LIVE_CREDIT_FLOOR` | Live stops when credits fall to this (default 30) |
 
@@ -214,9 +213,10 @@ npm run capture -- --yes --max 3 01 05 07:fixed # runs it, writes public/demo/tr
 | Demo catalog: one test per demo photo guarding its expected verdict | `npm test` | 16 passed |
 | Auto-fix plan and exposure correction | `npm test` | 8 passed |
 | URL inspector: HTTPS, port, private addresses, redirects, status, timeout | `npm test` | 8 passed |
+| Live settings: on with the key alone, cap and credit floor | `npm test` | 5 passed |
 | Type check, lint and production build | `npx tsc --noEmit`, `npm run lint`, `npm run build` | clean |
 
-All 83 run with `npm test` (Vitest). There are no automated browser tests yet; the pages were checked by hand and with scripted screenshots at desktop and 390 px phone widths.
+All 88 run with `npm test` (Vitest). There are no automated browser tests yet; the pages were checked by hand and with scripted screenshots at desktop and 390 px phone widths.
 
 ## Repository structure
 
@@ -261,7 +261,7 @@ Done:
 - Auto-fix for format, size, dimensions, exposure and titles, with reshoot instructions for the rest.
 - URL mode that fetches an image once the way Clothsy will.
 - The catalog report with CSV and JSON export.
-- The Live and Replay try-on flows with passcode, consent, Idempotency-Key, caps and a credit reserve.
+- The Live and Replay try-on flows with consent, Idempotency-Key, rate limits, caps and a credit floor.
 - The landing page with a 3D garment built in Blender.
 
 Next:
