@@ -42,6 +42,7 @@
 | Hosting | Vercel free tier, deployed from `main` |
 | Clothsy API | Live on the deployed site. Tested on 21 Dec 2026: 4 real try-ons, all succeeded, in 16.9 to 32.2 s ([results](#live-test-21-december-2026)) |
 | Replay try-ons | Items 01, 05 and 07 (auto-fixed, the re-run), replayed for free |
+| Images | Every demo product photo and the try-on model are AI-generated: not a real store's photos and not a real person. Try-on results are AI-generated previews from Clothsy |
 | Demo video | Coming at the end, once the project is ready |
 | License | [MIT](LICENSE) |
 
