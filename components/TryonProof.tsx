@@ -10,7 +10,7 @@ type Live =
   | { phase: "idle" }
   | { phase: "starting" }
   | { phase: "polling"; id: string; startedAt: number; elapsed: number }
-  | { phase: "success"; resultUrl: string; latencyMs: number }
+  | { phase: "success"; id: string; resultUrl: string; latencyMs: number }
   | { phase: "failed"; message: string; code?: string };
 
 const newKey = () => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, "");
@@ -62,7 +62,7 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
         const p = await fetch(`/api/tryon/${encodeURIComponent(id)}`);
         const d = await p.json();
         if (!p.ok && p.status !== 429) { setLive({ phase: "failed", message: d.error ?? `Poll failed (${p.status})`, code: d.code }); return; }
-        if (d.status === "success" && d.resultUrl) { setLive({ phase: "success", resultUrl: d.resultUrl, latencyMs: performance.now() - t0 }); return; }
+        if (d.status === "success" && d.resultUrl) { setLive({ phase: "success", id, resultUrl: d.resultUrl, latencyMs: performance.now() - t0 }); return; }
         if (d.status === "failed") { setLive({ phase: "failed", message: d.message ?? "Clothsy reported the try-on as failed." }); return; }
       }
     } catch (err) {
@@ -128,7 +128,7 @@ export function TryonProof({ item, garment, garmentLabel, garmentUrl, title }: {
           {live.phase === "success" && garmentUrl && (
             <div style={{ display: "grid", gap: 8 }}>
               <ProofSlider before={garmentUrl} after={live.resultUrl} beforeLabel="Garment" afterLabel="Try-on" badge="AI-generated preview" alt={title} />
-              <span className="label">Latency {(live.latencyMs / 1000).toFixed(1)} s, from the start request to the result</span>
+              <span className="label">Latency {(live.latencyMs / 1000).toFixed(1)} s, from the start request to the result · Clothsy try-on <a href={live.resultUrl} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>{live.id}</a></span>
             </div>
           )}
         </>
