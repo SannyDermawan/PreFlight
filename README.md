@@ -1,5 +1,10 @@
 <div align="center">
-  <h1>Preflight</h1>
+  <h1>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/logo-dark.png">
+      <img alt="Preflight" src="docs/readme/logo-light.png" width="420">
+    </picture>
+  </h1>
   <p><strong>Know which product photos will fail try-on, before your shoppers do.</strong></p>
   <p>Preflight checks a store's product photos against the Clothsy AI try-on API's own rules and against photo quality, in the browser, for free. Each photo gets READY, FIX or BLOCKED, a 0–100 score and a reason with a number. Auto-fix repairs what it honestly can, and a real Clothsy try-on proves the result and shows how long it took.</p>
   <p>
@@ -277,7 +282,7 @@ The 3D garment in the hero (`public/demo/garment-01.glb`) was built headless in 
 
 ## Limitations
 
-- **A small live test.** Four real try-ons have run, all on photos Preflight sent through. Whether Clothsy rejects BLOCKED photos with the predicted error codes hasn't been tested yet.
+- **A small live test.** Five real try-ons have run, all on photos Preflight sent through. Whether Clothsy rejects BLOCKED photos with the predicted error codes hasn't been tested yet.
 - **Heuristics, not a trained model.** The photo-quality checks are hand-tuned thresholds on 16 demo photos and code-drawn images. There is no measured accuracy figure.
 - **One photo at a time.** There is no product-feed or store import yet; photos are added by upload or URL.
 - **Live try-on caps are per server instance.** The count lives in memory, so it resets when Vercel starts a new instance.
