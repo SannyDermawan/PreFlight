@@ -90,7 +90,7 @@ A store that adds virtual try-on finds out a product photo doesn't work the mome
 
 ## Built during the hackathon
 
-Preflight was built from scratch for HackTheFashion Global'26, starting 18 December 2026. The full history is in this repo. The idea of measuring try-on readiness instead of only generating try-ons follows earlier try-on hackathon projects, CASTING and ShadeSpan (see [Credits](#credits)).
+Preflight was built from scratch for HackTheFashion Global'26, starting 18 December 2026. The full history is in this repo.
 
 ---
 
@@ -319,9 +319,9 @@ This is a proposed plan. Preflight hasn't launched, has no paying stores and has
 
 Go-to-market starts inside Clothsy's own channel: stores adding Clothsy try-on to Shopify, WooCommerce or a custom site check their photos first, for free. The report shows which photos are READY before any shopper sees a try-on. As new products are added they get checked too, and stores with large or changing catalogs move to Prove. For Clothsy, the hoped-for gain is that more new stores get through onboarding and fewer rejected requests reach the try-on API.
 
-## Credits
+## Notes
 
-The "measure, don't just generate" idea follows earlier try-on hackathon projects CASTING and ShadeSpan, which scored try-on output across skin tones. Preflight applies it one step earlier: to whether a product photo will work at all. Research notes: [docs/RESEARCH.md](docs/RESEARCH.md). Design notes: [docs/DESIGN.md](docs/DESIGN.md).
+Research notes: [docs/RESEARCH.md](docs/RESEARCH.md). Design notes: [docs/DESIGN.md](docs/DESIGN.md).
 
 ---
 

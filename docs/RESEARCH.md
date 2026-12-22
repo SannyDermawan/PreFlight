@@ -118,11 +118,6 @@ Closest neighbours, and how Preflight differs:
 | Checked Try-On | Reads a try-on's colour/length back against the shop's listing, for the shopper. | Checks output after the fact; Preflight works before the try-on and for the merchant. |
 | Drape, FitLens AI, TryBack, Mirrorroom, TryAm, WarungBatik | Storefronts or merchant-adjacent shopper tools. | None checks catalog readiness. |
 
-Base projects named in our spec:
-
-- **CASTING** (Devpost page shows "Winner 3rd–5th Place", YouCam API Skin AI & Apparel VTO Hackathon): a brand-facing tool that runs one product photo through apparel try-on across eight measured skin tones and scores catalog coverage. Verified on its Devpost page.
-- **ShadeSpan** (2nd place in the same hackathon, per our spec): renders try-ons across skin tones and measures colour loss with ΔE2000. **Not verified**: we could not find its page; Perfect Corp's winners post covers a different edition (Skin AI & eCommerce VTO). Preflight borrows the "measure, don't just generate" approach and applies it to whether a product photo will work with Clothsy at all.
-
 ## 5. Open items
 
 - Key scope (`account` or `key`): check with `GET /account` when the key arrives.
